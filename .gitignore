@@ -1,15 +1,16 @@
-# dependencies
+# Dependencies
 node_modules/
 
-# next.js build output
+# Next.js
 .next/
 out/
 
-# local env files
+# Environment / secrets
+.env
 .env.local
 .env.*.local
 
-# logs
+# Logs
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
@@ -18,34 +19,27 @@ pnpm-debug.log*
 # OS
 .DS_Store
 Thumbs.db
+*.swp
 
-# Prisma
-prisma/dev.db
-prisma/dev.db-journal
-
-# Optional: VSCode and editor folders
+# IDE
 .vscode/
 .idea/
 
-# Optional: test coverage
+# Prisma local database
+prisma/dev.db
+prisma/dev.db-journal
+
+# Prisma generated files
+/src/generated/prisma
+
+# Test coverage
 coverage/
 
-# Optional: production build
+# Build output
 dist/
 
-# Optional: Tailwind CSS/JIT cache
-.tailwind-cache
-
-# Ignore Mac system files
-*.DS_Store
-
-# Ignore Linux system files
-*.swp
-
-# Ignore package locks if not using them (use only one: npm, yarn, or pnpm)
-# yarn.lock
-# pnpm-lock.yaml
-
-# Ignore build artifacts from TypeScript
+# TypeScript
 *.tsbuildinfo
-/src/generated/prisma
+
+# Tailwind
+.tailwind-cache
