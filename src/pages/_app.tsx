@@ -1,8 +1,9 @@
-import "@/styles/cart.css";
-import "@/styles/ProductStyles.css";
-import "@/styles/adminLayout.css";
-import "@/styles/globals.css"; // or your global css
 import "@/components/layout/Header.css";
+import "@/styles/adminLayout.css";
+import "@/styles/brand.css";
+import "@/styles/cart.css";
+import "@/styles/globals.css"; // or your global css
+import "@/styles/ProductStyles.css";
 import "@/styles/theme.css";
 
 import Footer from '@/components/layout/Footer';

@@ -1,15 +1,14 @@
 import { useState } from "react";
 
-import CategoryCard from "@/components/shop/CategoryCard";
 import ProductList from "@/components/product/ProductList";
 import AboutUs from "@/components/sections/AboutUs";
 import ContactUs from "@/components/sections/ContactUs";
 import Gallery from "@/components/sections/Gallery";
 import Hero from "@/components/sections/Hero";
 import Testimonials from "@/components/sections/Testimonials";
-import UsefulLinks from "@/components/sections/UsefulLinks";
-import InquiryFormPage from "./inquiry-form";
+import CategoryCard from "@/components/shop/CategoryCard";
 import categories from "@/data/catalog";
+import InquiryFormPage from "./inquiry-form";
 // import "@/styles/theme.css";
 
 export default function Home() {
@@ -58,9 +57,9 @@ export default function Home() {
       <div id="get-in-touch">
         <InquiryFormPage />
       </div>
-      <div id="useful-links">
+      {/* <div id="useful-links">
         <UsefulLinks />
-      </div>
+      </div> */}
     </>
   );
 }

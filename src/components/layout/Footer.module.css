@@ -1,0 +1,90 @@
+.footer {
+  background: #4a2124;
+  color: #fcead8;
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+
+/* red and white gift twine along the top edge */
+.footer::before {
+  content: "";
+  display: block;
+  height: 6px;
+  background: repeating-linear-gradient(-45deg, #cf3d2c 0 8px, #fff 8px 14px);
+}
+
+.inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem 2rem;
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  gap: 2.5rem;
+}
+
+.inner p { margin: 0 0 0.4rem; }
+
+.inner .brand {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.inner .title {
+  margin: 0 0 0.75rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #fff;
+}
+
+.links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.25rem 1rem;
+}
+
+.footer a {
+  color: #fcead8;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.footer a:hover { color: #fff; text-decoration: underline; }
+
+.footer a:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+.socials {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.footer .socials a {
+  width: 2.5rem;
+  height: 2.5rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid rgba(252, 234, 216, 0.4);
+  font-size: 1.15rem;
+}
+
+.footer .socials a:hover {
+  background: #cf3d2c;
+  border-color: #cf3d2c;
+}
+
+.copy {
+  margin: 0;
+  padding: 1rem 1.5rem;
+  text-align: center;
+  font-size: 0.85rem;
+  border-top: 1px solid rgba(252, 234, 216, 0.15);
+}
+
+@media (max-width: 720px) {
+  .inner { grid-template-columns: 1fr; gap: 1.75rem; }
+}
