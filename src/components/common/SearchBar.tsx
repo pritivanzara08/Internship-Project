@@ -3,7 +3,6 @@ import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/router";
 import products from "@/data/products";
 import categories from "@/data/catalog";
-import css from "@/components/layout/header.css";
 
 interface SearchBarProps {
   placeholder?: string;

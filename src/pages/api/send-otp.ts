@@ -1,13 +1,11 @@
 import { NextApiRequest, NextApiResponse } from "next";
-import dbConnect from "@/lib/dbConnect";
-import User from "@/models/User";
+import { prisma } from "@/lib/prisma";
+import { sendSms } from "@/utils/sendSms";
 import { sendEmail } from "@/utils/sendEmail";
 import { otpEmailTemplate } from "@/utils/emailTemplates";
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   try {
-    await dbConnect();
-
     if (req.method !== "POST") {
       return res.status(405).json({ message: "Method Not Allowed" });
     }
@@ -35,32 +33,28 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     // Find user by email OR contactNo
     let user;
     if (email) {
-      user = await User.findOne({ email: String(email).toLowerCase().trim() });
+      user = await prisma.user.findUnique({ where: { email: String(email).toLowerCase().trim() } });
     } else {
-      user = await User.findOne({ contactNo: String(contactNo) });
+      user = await prisma.user.findUnique({ where: { contactNo: String(contactNo) } });
     }
 
     if (user) {
-      if (user.isVerified) {
+      if (user.password) {
         return res.status(400).json({ message: "User already registered with this identifier" });
       }
 
       // update OTP and expiry
-      user.otp = otp;
-      user.otpExpiry = expiry;
-      await user.save();
+      await prisma.user.update({ where: { id: user.id }, data: { otp, otpExpiry: expiry } });
     } else {
       // create new temporary user with OTP (email or phone)
-      const payload: any = {
-        otp,
-        otpExpiry: expiry,
-        isVerified: false,
-        role: "customer",
-      };
-      if (email) payload.email = String(email).toLowerCase().trim();
-      if (contactNo) payload.contactNo = String(contactNo);
-      user = new User(payload);
-      await user.save();
+      await prisma.user.create({
+        data: {
+          otp,
+          otpExpiry: expiry,
+          email: email ? String(email).toLowerCase().trim() : undefined,
+          contactNo: contactNo ? String(contactNo) : undefined,
+        },
+      });
     }
 
     // Send OTP: email or SMS
@@ -77,32 +71,10 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       }
       return res.status(200).json({ message: "OTP sent successfully (email)" });
     } else {
-    // Try to send SMS via optional util - dynamic import so build won't fail if util missing
-    try {
-      const smsUtilPath = "@/utils/sendSms";
-      const smsModule: any = await import(smsUtilPath);
-      if (smsModule && typeof smsModule.sendSms === "function") {
-        const smsResult = await smsModule.sendSms(String(contactNo), `Your OTP code is: ${otp}. It expires in 5 minutes.`);
-        console.log(`SMS send result for ${contactNo}:`, smsResult);
-        // If your sendSms returns falsy on failure adjust this check
-        if (!smsResult || smsResult === false) {
-          // still return success but warn client (or change to error if you prefer)
-          //return res.status(200).json({ message: "OTP saved. SMS send failed (check sms provider)" });
-          
-          // return error so UI shows failure instead of success
-          return res.status(500).json({ message: "Failed to send OTP via SMS. Check sms provider configuration." });
-        }
-        return res.status(200).json({ message: "OTP sent successfully (sms)" });
-      }
-    } catch (err: any) {
-      // sendSms util not present or failed to import — fall through to logging
-      console.log("SMS provider error:", err);
-      return res.status(500).json({ message: `SMS provider error: ${err?.message || err}` });
-    }
-
-      // If no SMS provider available just log OTP (for development) and return success
-      console.log(`OTP for ${contactNo}: ${otp} (SMS sending not configured)`);
-      return res.status(200).json({ message: "OTP generated (sms not configured). Check server logs in development." });
+      // without Twilio settings, sendSms only prints the message in the terminal
+      const sent = await sendSms(String(contactNo), `Your OTP code is: ${otp}. It expires in 5 minutes.`);
+      if (!sent) return res.status(500).json({ message: "Failed to send OTP via SMS" });
+      return res.status(200).json({ message: "OTP sent successfully (sms)" });
     }
   } catch (err: any) {
     console.error("Send OTP error:", err);

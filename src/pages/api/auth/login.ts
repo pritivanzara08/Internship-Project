@@ -1,52 +1,27 @@
-import type { NextApiRequest, NextApiResponse } from 'next';
-import bcrypt from 'bcryptjs';
-import dbConnect from '@/lib/dbConnect';
-import User from '@/models/User';
-import jwt from 'jsonwebtoken';
-
-const SECRET = process.env.JWT_SECRET || 'dev-secret';
-const COOKIE_NAME = process.env.JWT_COOKIE_NAME || 'token';
-const TOKEN_EXPIRY = '1d';
-const isProd = process.env.NODE_ENV === 'production';
+import type { NextApiRequest, NextApiResponse } from "next";
+import bcrypt from "bcryptjs";
+import jwt from "jsonwebtoken";
+import { prisma } from "@/lib/prisma";
+import { cookie, getSecret, COOKIE_NAME } from "@/lib/session";
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
-    await dbConnect();
-    if (req.method !== 'POST') {
-        return res.status(405).json({ message: 'Method not allowed' });
-    }
+  if (req.method !== "POST") return res.status(405).json({ message: "Method not allowed" });
 
+  try {
     const { email, password } = req.body;
+    if (!email || !password) return res.status(400).json({ message: "Email and password are required." });
 
-    //basic input validation
-    if (!email || !password) {
-        return res.status(400).json({ message: 'Email and password are required.' });
+    const user = await prisma.user.findUnique({ where: { email: String(email).trim().toLowerCase() } });
+    if (!user?.password || !(await bcrypt.compare(String(password), user.password))) {
+      return res.status(401).json({ message: "Invalid credentials" });
     }
 
-    const user = await User.findOne({ email });
-    if (!user) {
-        return res.status(401).json({ message: 'Invalid credentials' });
-    }
+    const token = jwt.sign({ userId: user.id, role: user.role }, getSecret(), { expiresIn: "1d" });
+    res.setHeader("Set-Cookie", cookie(COOKIE_NAME, token, 24 * 60 * 60));
 
-    //check password
-    const ok = await bcrypt.compare(password, user.password);
-    if (!ok) {
-        return res.status(401).json({ message: 'Invalid credentials' });
-    }
-
-    //create JWT payload
-    const payload = { userId: user._id, role: user.role };
-
-    //sign token
-    let token: string;
-    try {
-        token = jwt.sign(payload, SECRET, { expiresIn: TOKEN_EXPIRY });
-    } catch (error) {
-        return res.status(500).json({ message: 'Could not generate token' });
-    }
-
-    //set cookie
-    res.setHeader('Set-Cookie', `${COOKIE_NAME}=${token}; Path=/; HttpOnly; Max-Age=${7 * 24 * 60 * 60}; SameSite=Strict;  ${isProd ? "Secure" : ""}`);
-
-    res.status(200).json({ user: { id: user._id, email: user.email, role: user.role, name: user.name } });
-
+    return res.status(200).json({ user: { id: user.id, email: user.email, role: user.role, name: user.name } });
+  } catch (err) {
+    console.error("login error:", err);
+    return res.status(500).json({ message: "Server error" });
+  }
 }

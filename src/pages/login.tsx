@@ -1,11 +1,11 @@
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import React, { useState } from 'react';
-import { loginUser } from '@/lib/auth';
-import '@/styles/login.css';
+import { useAuth } from '@/context/AuthContext';
 
 const Login: React.FC = () => {
   const router = useRouter();
+  const { login } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -13,7 +13,7 @@ const Login: React.FC = () => {
   const handleSignup = async(e: React.FormEvent) => {
     e.preventDefault();
     try{
-      await loginUser(email, password);
+      await login(email, password);
       router.push('/'); // Redirect to homepage or dashboard
     } catch (err: any) {
       setError('Login failed. Please check your credentials.');

@@ -1,84 +1,52 @@
 import type { NextApiRequest, NextApiResponse } from "next";
-import dbConnect from "@/lib/dbConnect";
-import User from "@/models/User";
 import bcrypt from "bcryptjs";
-import { UserRole } from "@/types/User";
-
-const ALLOWED_ROLES = ["admin", "customer"];
+import jwt from "jsonwebtoken";
+import { prisma } from "@/lib/prisma";
+import { cookie, getSecret, VERIFY_COOKIE } from "@/lib/session";
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
-  if (req.method === "POST") return res.status(405).json({ message: "Method not allowed" });
-    try {
-      await dbConnect();
+  if (req.method !== "POST") return res.status(405).json({ message: "Method not allowed" });
 
-      const { firstName, lastName, email: rawEmail, password, address, landmark, city, state, pinCode, country, contactNo, referral, role, adminKey } = req.body;
+  try {
+    const { firstName, lastName, email: rawEmail, password, address, landmark, city, state, pinCode, country, contactNo, referral } = req.body;
 
-      // Basic validation
-      if (!firstName || !lastName || !password || !contactNo ) {
-        return res.status(400).json({ message: "Missing required fields" });
-      }
-
-      const email = rawEmail ? String(rawEmail).trim().toLowerCase() : undefined;
-      const contact = String(contactNo).trim();
-
-      if (!/^\d{10}$/.test(contact)) return res.status(400).json({ message: "Invalid contact number" });
-
-      // Validate role (only allow 'admin' or 'customer')
-      let roleToSet: UserRole = "customer";
-      if (role && ALLOWED_ROLES.includes(role)) {
-        if (role === "admin") {
-          const serverKey = process.env.ADMIN_CREATION_KEY || "";
-          if (adminKey && adminKey === serverKey) roleToSet = "admin";
-          else roleToSet = "customer";
-        } else {
-          roleToSet = role;
-        }
-      }
-
-      const query: any = { contactNo: contact };
-      if (email) query.$or = [{ contactNo: contact }, { email }];
-      let user = await User.findOne(query);
-
-      if (!user) {
-        return res.status(400).json({ message: "No verified user found. Please verify your phone first via OTP." });
-      }
-
-      if (!user.isVerified) {
-        return res.status(400).json({ message: "Phone not verified. Please complete OTP verification." });
-      }
-
-      if (user.password) {
-        return res.status(409).json({ message: "Account already exists for this number/email" });
-      }
-
-      // Hash password
-      const passwordHash = await bcrypt.hash(String(password), 10);
-      user.firstName = firstName;
-      user.lastName = lastName;
-      user.name = `${firstName} ${lastName}`;
-      if (email) user.email = email;
-      user.password = passwordHash;
-      user.address = address;
-      user.landmark = landmark;
-      user.city = city;
-      user.state = state;
-      user.pinCode = pinCode;
-      user.country = country;
-      user.contactNo = contact;
-      user.referral = referral;
-      user.role = roleToSet;
-
-      await user.save();
-
-      const { password: _pw, otp: _otp, otpExpiry: _otpExpiry, ...safeUser } = user.toObject();
-
-      return res.status(201).json({ message: "Signup successful", user: safeUser });
-    } catch (err :any) {
-      console.error("signup error:", err);
-      // handle duplicate key race condition
-      if (err?.code === 11000) {
-        return res.status(409).json({ message: "User already exists" });
-      }
-      return res.status(500).json({ message: "Server error", error: err.message });
+    if (!firstName || !lastName || !password || !contactNo) {
+      return res.status(400).json({ message: "Missing required fields" });
     }
+
+    const contact = String(contactNo).trim();
+    if (!/^\d{10}$/.test(contact)) return res.status(400).json({ message: "Invalid contact number" });
+    const email = rawEmail ? String(rawEmail).trim().toLowerCase() : undefined;
+
+    const user = await prisma.user.findUnique({ where: { contactNo: contact } });
+
+    let verifiedUserId: string | undefined;
+    try {
+      const token = req.cookies[VERIFY_COOKIE] ?? "";
+      verifiedUserId = (jwt.verify(token, getSecret()) as { verifiedUserId?: string }).verifiedUserId;
+    } catch {
+      // missing or expired: handled below
+    }
+
+    if (!user || !user.isVerified || verifiedUserId !== user.id) {
+      return res.status(400).json({ message: "Please verify your phone via OTP first." });
+    }
+    if (user.password) return res.status(409).json({ message: "Account already exists for this number" });
+
+    await prisma.user.update({
+      where: { id: user.id },
+      data: {
+        firstName, lastName, name: `${firstName} ${lastName}`, email,
+        password: await bcrypt.hash(String(password), 10),
+        address, landmark, city, state, pinCode, country, referral,
+      },
+    });
+
+    res.setHeader("Set-Cookie", cookie(VERIFY_COOKIE, "", 0));
+    return res.status(201).json({ message: "Signup successful" });
+  } catch (err: any) {
+    console.error("signup error:", err);
+    if (err?.code === "P2002") return res.status(409).json({ message: "Email or phone already in use" });
+    return res.status(500).json({ message: "Server error" });
   }
+}

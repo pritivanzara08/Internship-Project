@@ -1,3 +1,8 @@
+import "@/styles/signup.css";
+import "@/styles/login.css";
+import "@/styles/cart.css";
+import "@/styles/ProductStyles.css";
+import "@/styles/adminLayout.css";
 import "@/styles/globals.css"; // or your global css
 import "@/components/layout/Header.css";
 import "@/styles/theme.css";
