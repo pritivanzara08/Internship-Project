@@ -1,13 +1,15 @@
-import React, { useEffect, useState } from "react";
 import { AdminLayout } from "@/components/layout/AdminLayout";
+import { useAdminAuth } from "@/hooks/useAuth";
 import { useRouter } from "next/router";
-
+import { useEffect, useState } from "react";
+ 
 interface SettingsData {
   siteName: string;
   maintenanceMode: boolean;
 }
 
 export default function AdminSettingsPage() {
+  const { user, loading: authLoading } = useAdminAuth();
   const [data, setData] = useState<SettingsData | null>(null);
   const [loading, setLoading] = useState(true);
   const router = useRouter();
@@ -31,6 +33,8 @@ export default function AdminSettingsPage() {
 
     fetchData();
   }, [router]);
+
+  if (authLoading || user?.role !== "admin") return null;
 
   if (loading) return <p>Loading...</p>;
   if (!data) return <p>No settings available</p>;

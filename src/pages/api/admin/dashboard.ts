@@ -1,5 +1,5 @@
+import { AuthenticatedReq, requireAdmin } from "@/lib/requireAuth";
 import type { NextApiResponse } from "next";
-import { requireAuth, AuthenticatedReq } from "@/lib/requireAuth";
 
 
 const handler = async (req: AuthenticatedReq, res: NextApiResponse) => {
@@ -18,4 +18,4 @@ const handler = async (req: AuthenticatedReq, res: NextApiResponse) => {
     res.status(200).json({ok: true, data, user: req.user});
 };
 
-export default requireAuth(handler);
+export default requireAdmin(handler);

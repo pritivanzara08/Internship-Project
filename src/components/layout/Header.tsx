@@ -2,6 +2,7 @@ import Link from "next/link";
 import { useRouter } from "next/router";
 import React, { useEffect, useRef, useState } from "react";
 // import "@/components/layout/Header.css";
+import { useAuth } from "@/context/AuthContext";
 import {
   FaEnvelope,
   FaFacebook,
@@ -9,13 +10,11 @@ import {
   FaMapMarkedAlt,
   FaPhone,
   FaShoppingCart,
-  FaTruck,
   FaUser,
   FaWhatsapp,
-  FaYoutube,
+  FaYoutube
 } from "react-icons/fa";
 import SearchBar from "../common/SearchBar";
-import { useAuth } from "@/context/AuthContext";
 
 const Header: React.FC = () => {
   const router = useRouter();
@@ -95,6 +94,23 @@ const Header: React.FC = () => {
     router.push("/login");
   };
 
+  const guestLinks = [
+    ["Login / Register", "/login"],
+    ["Contact Us", "/contact-us"],
+  ];
+  const customerLinks = [
+    ["My Account", "/my-account"],
+    ["My Orders", "/my-orders"],
+    ["Contact Us", "/contact-us"],
+  ];
+  const adminLinks = [
+    ["Dashboard", "/admin/dashboard"],
+    ["Manage Products", "/admin/products"],
+    ["Manage Orders", "/admin/orders"],
+    ["Settings", "/admin/settings"],
+  ];
+  const links = !user ? guestLinks : user.role === "admin" ? adminLinks : customerLinks;
+
   return (
     <header className="header">
       <div className="header-top">
@@ -151,59 +167,18 @@ const Header: React.FC = () => {
               <span className="caret"> ▼</span>
             </button>
             <div className={`user-dropdown ${userMenuOpen ? "open" : ""}`}>
-              {user ? (
-                <>
-                  <div className="dropdown-item user-greeting">
-                    {user.name || user.email}
-                  </div>
-                  <Link href="/my-account" className="dropdown-item">
-                    My Account
-                  </Link>
-                  <Link href="/gift-cash" className="dropdown-item">
-                    Gift Cash
-                  </Link>
-                  <Link href="/orders" className="dropdown-item">
-                    My Orders
-                  </Link>
-                  <Link href="/contact" className="dropdown-item">
-                    Contact Us
-                  </Link>
-                  <Link href="/faqs" className="dropdown-item">
-                    FAQs
-                  </Link>
-                  {user.role === "admin" && (
-                    <Link href="/admin" className="dropdown-item">
-                      Admin Dashboard
-                    </Link>
-                  )}
-                  <button
-                    className="dropdown-item logout"
-                    onClick={handleLogout}
-                  >
-                    Logout
-                  </button>
-                </>
-              ) : (
-                <>
-                  <Link href="/login" className="dropdown-item">
-                    Login / Register
-                  </Link>
-                  <Link href="/my-account" className="dropdown-item">
-                    My Account
-                  </Link>
-                  <Link href="/gift-cash" className="dropdown-item">
-                    Gift Cash
-                  </Link>
-                  <Link href="/orders" className="dropdown-item">
-                    My Orders
-                  </Link>
-                  <Link href="/contact" className="dropdown-item">
-                    Contact Us
-                  </Link>
-                  <Link href="/faqs" className="dropdown-item">
-                    FAQs
-                  </Link>
-                </>
+              {user && (
+                <div className="dropdown-item user-greeting">
+                  {user.role === "admin" ? "Admin: " : "Hi, "}{user.name || user.email}
+                </div>
+              )}
+              {links.map(([label, href]) => (
+                <Link key={href} href={href} className="dropdown-item" onClick={() => setUserMenuOpen(false)}>
+                  {label}
+                </Link>
+              ))}
+              {user && (
+                <button className="dropdown-item logout" onClick={handleLogout}>Logout</button>
               )}
             </div>
           </div>

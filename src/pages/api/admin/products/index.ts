@@ -1,7 +1,8 @@
-import type { NextApiRequest, NextApiResponse } from "next";
 import { prisma } from "@/lib/prisma";
+import { requireAdmin } from "@/lib/requireAuth";
+import type { NextApiRequest, NextApiResponse } from "next";
 
-export default async function handler(
+export default requireAdmin(async function handler(
   req: NextApiRequest,
   res: NextApiResponse
 ) {
@@ -58,4 +59,4 @@ export default async function handler(
       message: "Failed to process product request",
     });
   }
-}
+});

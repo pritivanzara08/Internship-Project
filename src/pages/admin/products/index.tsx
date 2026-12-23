@@ -1,16 +1,20 @@
 // /pages/admin/products/index.tsx
-import React, { useState } from "react";
 import { AdminLayout } from "@/components/layout/AdminLayout";
-import { Product } from "@/types/admin";
 import productsData from "@/data/products";
+import { Product } from "@/types/admin";
+import React, { useState } from "react";
 
 import { ProductForm } from "@/components/admin/products/ProductForm";
 import { ProductTable } from "@/components/admin/products/ProductTable";
+import { useAdminAuth } from "@/hooks/useAuth";
 
 const ProductsPage: React.FC = () => {
+  const { user, loading } = useAdminAuth();
   const [products, setProducts] = useState<Product[]>(productsData);
   const [editing, setEditing] = useState<Product | null>(null);
 
+  if (loading || user?.role !== "admin") return null;
+  
   const handleSave = (product: Product) => {
     setProducts((prev) => {
       const exists = prev.find((p) => p.id === product.id);
