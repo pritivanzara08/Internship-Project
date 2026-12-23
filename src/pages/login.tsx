@@ -1,69 +1,61 @@
+import AuthShell from '@/components/auth/AuthShell';
+import { useAuth } from '@/context/AuthContext';
+import styles from '@/styles/Auth.module.css';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import React, { useState } from 'react';
-import { useAuth } from '@/context/AuthContext';
 
 const Login: React.FC = () => {
   const router = useRouter();
   const { login } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
-  const handleSignup = async(e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    try{
+    setError('');
+    setBusy(true);
+    try {
       await login(email, password);
-      router.push('/'); // Redirect to homepage or dashboard
-    } catch (err: any) {
-      setError('Login failed. Please check your credentials.');
-      console.error('Login error:', err);
+      await router.push('/');
+    } catch {
+      setError('Login failed. Check your email and password.');
+    } finally {
+      setBusy(false);
     }
   };
 
   return (
-    <div className="auth-wrapper login-bg">
-      <form onSubmit={handleSignup} className="auth-form">
-        <Link href="/">
-          <img src="/images/logo.png" alt="Logo" className="logo-img"  />
-        </Link>
-        <h2 className="auth-title">Login to Gift-Article!</h2>
-        <p className="auth-subtitle">Access your account and continue shopping</p>
+    <AuthShell>
+      <h1>Welcome back</h1>
+      <p className={styles.hint}>Log in to continue shopping.</p>
+      {error && <p className={styles.error} role="alert">{error}</p>}
 
-        {error && <div className="auth-error">{error}</div>}
-
-        <label htmlFor="email">Email</label>
-        <input
-          id="email"
-          type="email"
-          placeholder="you@example.com"
-          value={email}
-          onChange={e => setEmail(e.target.value)}
-          required
-          autoComplete="email"
-        />
-
-        <label htmlFor="password">Password</label>
-        <input
-          id="password"
-          type="password"
-          placeholder="********"
-          value={password}
-          onChange={e => setPassword(e.target.value)}
-          required
-          autoComplete="new-password"
-        />
-
-        <button type="submit" className="auth-button">Login</button>
-
-        <p className="auth-switch">
-          New here? <a href="/signup">Create an account</a>
-        </p>
-        <p className="auth-switch">
-          Already have an account? <a href="/login">Login</a>
-        </p>
+      <form onSubmit={handleLogin} className={styles.form}>
+        <label className={styles.field}>
+          Email
+          <input type="email" autoComplete="email" value={email}
+            onChange={e => setEmail(e.target.value)} required />
+        </label>
+        <label className={styles.field}>
+          Password
+          <input type={showPassword ? 'text' : 'password'} autoComplete="current-password" value={password}
+            onChange={e => setPassword(e.target.value)} required />
+        </label>
+        <label className={styles.check}>
+          <input type="checkbox" checked={showPassword} onChange={e => setShowPassword(e.target.checked)} />
+          Show password
+        </label>
+        <button type="submit" className={styles.button} disabled={busy}>
+          {busy ? 'Logging in…' : 'Log in'}
+        </button>
       </form>
-    </div>
+
+      <p className={styles.footer}>New here? <Link href="/signup">Create an account</Link></p>
+    </AuthShell>
   );
 };
 

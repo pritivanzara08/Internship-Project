@@ -1,5 +1,3 @@
-import "@/styles/signup.css";
-import "@/styles/login.css";
 import "@/styles/cart.css";
 import "@/styles/ProductStyles.css";
 import "@/styles/adminLayout.css";

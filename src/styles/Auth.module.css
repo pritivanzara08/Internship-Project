@@ -1,0 +1,33 @@
+.page { display: flex; justify-content: center; align-items: center; padding: 40px 16px; background: #fbe9d5; min-height: calc(100vh - 110px); box-sizing: border-box; }
+.shell { display: grid; grid-template-columns: 1fr 1fr; width: 100%; max-width: 960px; min-height: 600px; background: #fff; border-radius: 24px; overflow: hidden; box-shadow: 0 30px 60px rgba(121, 61, 61, .22); }
+.photo { display: flex; flex-direction: column; justify-content: flex-end; padding: 36px; color: #fff; background: linear-gradient(transparent 35%, rgba(60, 20, 14, .88)), url('/images/giftbackground.jpg') center / cover; }
+.photo p { margin: 0 0 8px; font-size: 1.9rem; line-height: 1.25; font-weight: 600; }
+.photo span { font-size: .95rem; }
+.card { display: flex; flex-direction: column; justify-content: center; padding: 44px 48px; }
+.card h1 { margin: 0 0 6px; font-size: 1.6rem; color: #793d3d; }
+.hint { margin: 0 0 20px; color: #6b5a55; font-size: .95rem; }
+.steps { display: flex; gap: 8px; list-style: none; padding: 0; margin: 0 0 24px; font-size: .85rem; }
+.steps li { flex: 1; padding-top: 8px; border-top: 4px solid #eaded6; color: #8a7a74; }
+.steps li.active { border-color: #cc3b25; color: #793d3d; font-weight: 600; }
+.form { display: flex; flex-direction: column; gap: 16px; }
+.row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.card .field { display: flex; flex-direction: column; gap: 6px; margin: 0; font-size: .9rem; font-weight: 600; color: #3f302c; }
+.card .field input { width: 100%; box-sizing: border-box; margin: 0; padding: 11px 12px; font: inherit; font-weight: 400; font-size: 1rem; border: 1.5px solid #d9cbc3; border-radius: 8px; background: #fff; }
+.card .field input:focus { outline: none; border-color: #cc3b25; box-shadow: 0 0 0 3px rgba(204, 59, 37, .18); }
+.card .check { display: flex; align-items: center; gap: 8px; margin: 0; font-size: .9rem; font-weight: 400; color: #3f302c; }
+.card .check a { color: #cc3b25; }
+.card .button { padding: 13px; font-size: 1rem; font-weight: 600; color: #fff; background: #cc3b25; border-radius: 999px; }
+.card .button:hover { background: #a92f1c; color: #fff; }
+.card .button:disabled { opacity: .6; cursor: wait; }
+.card .button:focus-visible, .card .link:focus-visible { outline: 3px solid #793d3d; outline-offset: 2px; }
+.card .link { align-self: center; color: #cc3b25; text-decoration: underline; }
+.error { margin: 0 0 16px; padding: 10px 12px; border-radius: 8px; background: #fdecea; color: #9b1c0c; font-size: .9rem; }
+.footer { margin: 20px 0 0; text-align: center; font-size: .9rem; color: #6b5a55; }
+.footer a { color: #cc3b25; font-weight: 600; }
+@media (max-width: 760px) {
+  .page { padding: 20px 12px; }
+  .shell { grid-template-columns: 1fr; min-height: 0; }
+  .photo { min-height: 150px; padding: 20px; }
+  .photo p { font-size: 1.25rem; }
+  .card { padding: 24px 18px; }
+}
