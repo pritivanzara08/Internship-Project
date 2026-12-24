@@ -309,3 +309,42 @@ button:focus-visible {
 .cart-checkout-btn:hover {
     background: var(--red-dark);
 }
+/* Stock and quantity */
+.stock-badge {
+    display: inline-block;
+    border: none;
+    border-radius: 999px;
+    padding: 0.25rem 0.75rem;
+    background: #fde2e2;
+    color: #991b1b;
+    font-size: 0.8rem;
+}
+
+.stock-badge.in {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.product-card button:disabled,
+.add-to-cart-btn:disabled,
+.btn-primary:disabled,
+.cart-checkout-btn:disabled {
+    background: #d1d5db;
+    color: #4b5563;
+    cursor: not-allowed;
+}
+
+.qty {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.qty button {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    border: 1px solid #d1d5db;
+    background: #fff;
+    cursor: pointer;
+}

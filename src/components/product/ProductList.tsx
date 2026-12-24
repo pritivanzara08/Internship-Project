@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { useProducts } from "@/hooks/useProducts";
 // import css from "@/components/product/ProductList.module.css";
 import { Product } from "@/types/admin";
-import Swal from "sweetalert2";
+import { addToCart } from "@/lib/cart";
 import { FaShoppingCart } from "react-icons/fa";
 
 type ProductListProps = {
@@ -58,24 +58,6 @@ export default function ProductList({
     }
   };
 
-  const addToCart = (product: Product) => {
-    const existing = localStorage.getItem("cart");
-    const cart = existing ? JSON.parse(existing) : [];
-
-    const existingItemIndex = cart.findIndex((item: Product) => item.id === product.id);
-
-    if (existingItemIndex !== -1) {
-      cart[existingItemIndex].quantity = (cart[existingItemIndex].quantity || 1) + 1;
-    } else {
-      cart.push({ ...product, quantity: 1 });
-    }
-
-    localStorage.setItem("cart", JSON.stringify(cart));
-    Swal.fire(`${product.name} added to cart!`);
-    window.location.href = "/cart"; // Redirect to cart page
-  };
-
-
   return (
     <div className="product-list">
       <h1 className="beautiful-title">{title}</h1>
@@ -99,7 +81,7 @@ export default function ProductList({
               <div className="product-card-price">₹{p.price}</div>
               <div className="product-actions">
                 <button className="add-to-cart-btn" onClick={() => addToCart(p)} disabled={p.inStock === false}>
-                  <FaShoppingCart /> Add
+                  <FaShoppingCart /> {p.inStock === false ? "Out of stock" : "Add"}
                 </button>
               </div>
             </div>

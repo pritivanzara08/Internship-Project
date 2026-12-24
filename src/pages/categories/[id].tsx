@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/router";
+import { addToCart } from "@/lib/cart";
 import ProductCard from "@/components/shop/ProductCard";
 import { Product } from "@/types/admin";
 import { useProducts } from "@/hooks/useProducts";
@@ -47,11 +48,6 @@ export default function CategoryPage() {
   const currentProducts = categoryProducts.slice(startIndex, endIndex);
   const totalPages = Math.ceil(categoryProducts.length / ITEMS_PER_PAGE);
 
-  const handleAddToCart = (product: Product) => {
-    console.log("Add to cart:", product);
-    // Add your cart logic here
-  };
-
   return (
     <div className="category-page">
       {/* Category Header */}
@@ -73,7 +69,7 @@ export default function CategoryPage() {
             <ProductCard
               key={product.id}
               product={product}
-              onAddToCart={handleAddToCart}
+              onAddToCart={addToCart}
             />
           ))
         ) : (

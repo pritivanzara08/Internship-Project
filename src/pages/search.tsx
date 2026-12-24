@@ -2,6 +2,7 @@
 import { useRouter } from "next/router";
 import { useState, useMemo } from "react";
 import { useProducts } from "@/hooks/useProducts";
+import { addToCart } from "@/lib/cart";
 import ProductCard from "@/components/shop/ProductCard";
 
 export default function SearchPage() {
@@ -58,7 +59,7 @@ export default function SearchPage() {
                         <ProductCard
                             key={product.id}
                             product={product}
-                            onAddToCart={() => { }}
+                            onAddToCart={addToCart}
                         />
                     ))
                 ) : (

@@ -6,9 +6,10 @@ interface Props {
   products: AdminProduct[];
   onEdit: (p: AdminProduct) => void;
   onDelete: (id: string) => void;
+  onToggleStock: (p: AdminProduct) => void;
 }
 
-export const ProductTable: React.FC<Props> = ({ products, onEdit, onDelete }) => (
+export const ProductTable: React.FC<Props> = ({ products, onEdit, onDelete, onToggleStock }) => (
   <table className="admin-table">
     <thead>
       <tr>
@@ -27,7 +28,11 @@ export const ProductTable: React.FC<Props> = ({ products, onEdit, onDelete }) =>
           <td>{p.name}</td>
           <td>{categories.find((c) => c.id === p.category)?.label ?? p.category ?? "—"}</td>
           <td>₹{p.price}</td>
-          <td>{p.inStock ? "In stock" : "Out of stock"}</td>
+          <td>
+            <button className={p.inStock ? "stock-badge in" : "stock-badge"} onClick={() => onToggleStock(p)} title="Click to change">
+              {p.inStock ? "In stock" : "Out of stock"}
+            </button>
+          </td>
           <td>
             <button className="btn-edit" onClick={() => onEdit(p)}>Edit</button>
             <button className="btn-delete" onClick={() => onDelete(p.id)}>Delete</button>

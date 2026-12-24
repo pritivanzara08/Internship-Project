@@ -18,6 +18,33 @@ export const ProductForm: React.FC<Props> = ({ initialData, onSave, onCancel }) 
   const set = (key: keyof AdminProduct, value: string | number | boolean) =>
     setForm((prev) => ({ ...prev, [key]: value }));
 
+  const [uploadError, setUploadError] = useState("");
+  const [uploading, setUploading] = useState(false);
+
+  const upload = (file: File) => {
+    setUploadError("");
+    if (file.size > 2 * 1024 * 1024) return setUploadError("Image must be 2 MB or smaller");
+    setUploading(true);
+    const reader = new FileReader();
+    reader.onload = async () => {
+      try {
+        const res = await fetch("/api/admin/upload", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ data: reader.result }),
+        });
+        const json = await res.json();
+        if (!res.ok) throw new Error(json.message);
+        set("imageUrl", json.url);
+      } catch (e) {
+        setUploadError((e as Error).message);
+      } finally {
+        setUploading(false);
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
   return (
     <form
       className="admin-form"
@@ -36,12 +63,18 @@ export const ProductForm: React.FC<Props> = ({ initialData, onSave, onCancel }) 
         ))}
         <option value="art">Resin Art</option>
       </select>
-      <input value={form.imageUrl ?? ""} placeholder="Image path, e.g. /images/products/mug.jpeg" onChange={(e) => set("imageUrl", e.target.value)} />
+      <label>
+        Photo
+        <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
+      </label>
+      {uploading && <p>Uploading...</p>}
+      {uploadError && <p role="alert">{uploadError}</p>}
+      {form.imageUrl && <img src={form.imageUrl} alt="Preview" className="product-image" />}
       <label>
         <input type="checkbox" checked={form.inStock} onChange={(e) => set("inStock", e.target.checked)} /> In stock
       </label>
       <div className="form-actions">
-        <button type="submit" className="btn-save">Save</button>
+        <button type="submit" className="btn-save" disabled={uploading}>Save</button>
         <button type="button" className="btn-cancel" onClick={onCancel}>Cancel</button>
       </div>
     </form>

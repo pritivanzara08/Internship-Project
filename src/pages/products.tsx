@@ -3,7 +3,7 @@ import { NextPage } from 'next';
 import ProductCard from '@/components/shop/ProductCard';
 import { useProducts } from "@/hooks/useProducts";
 import { Product } from '@/types/admin';
-import Swal from 'sweetalert2';
+import { addToCart } from "@/lib/cart";
 
 const ProductsPage: NextPage = () => {
   // Pagination setup
@@ -30,13 +30,6 @@ const ProductsPage: NextPage = () => {
     }
   };
 
-  function addToCart(p: Product): void {
-    const cart = JSON.parse(localStorage.getItem("cart") || "[]");
-    cart.push(p);
-    localStorage.setItem("cart", JSON.stringify(cart));
-    Swal.fire(`${p.name} added to cart!`);
-  }
-
   return (
     <div className="products-page">
       <h1 className="beautiful-title">All Products</h1>
@@ -44,7 +37,7 @@ const ProductsPage: NextPage = () => {
       {/* Product Grid */}
       <div className="product-grid">
         {currentProducts.map((product) => (
-          <ProductCard key={product.id} product={product} onAddToCart={(p) => addToCart(p)} />
+          <ProductCard key={product.id} product={product} onAddToCart={addToCart} />
         ))}
       </div>
 

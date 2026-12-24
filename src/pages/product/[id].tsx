@@ -2,6 +2,7 @@
 import { useRouter } from "next/router";
 import { useState, useEffect } from "react";
 import { useProducts } from "@/hooks/useProducts";
+import { addToCart } from "@/lib/cart";
 import categories from "@/data/catalog";
 import { Product } from "@/types/admin";
 
@@ -31,11 +32,6 @@ export default function ProductDetailsPage() {
     return <p className="loading">{loading ? "Loading product..." : "Product not found."}</p>;
   }
 
-  const handleAddToCart = () => {
-    console.log("Added to cart:", product);
-    // TODO: integrate with cart context or redux
-  };
-
   return (
     <div className="product-details-page">
       <div className="product-details-container">
@@ -50,8 +46,8 @@ export default function ProductDetailsPage() {
           <p className="product-description">{product.description}</p>
 
           <div className="product-actions">
-            <button className="btn-primary" onClick={handleAddToCart}>
-              🛒 Add to Cart
+            <button className="btn-primary" onClick={() => addToCart(product)} disabled={product.inStock === false}>
+              {product.inStock === false ? "Out of stock" : "🛒 Add to Cart"}
             </button>
             <button className="btn-secondary" onClick={() => router.push("/")}>
               ← Back to Shop

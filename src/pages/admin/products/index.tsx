@@ -67,7 +67,9 @@ const ProductsPage: React.FC = () => {
           onCancel={() => setEditing(undefined)}
         />
       ) : (
-        <ProductTable products={products} onEdit={setEditing} onDelete={handleDelete} />
+        <ProductTable products={products} onEdit={setEditing} onDelete={handleDelete}
+          onToggleStock={(p) => run(() => request(`/api/admin/products/${p.id}`, "PUT", { inStock: !p.inStock }))}
+        />
       )}
     </AdminLayout>
   );
