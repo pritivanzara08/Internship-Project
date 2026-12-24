@@ -56,6 +56,7 @@ model Product {
   description String?
   price       Float
   imageUrl    String?
+  category    String?
   inStock     Boolean @default(true)
 
   customizationOptions Json?

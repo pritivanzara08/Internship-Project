@@ -23,13 +23,14 @@ export default requireAdmin(async function handler(
         description,
         price,
         imageUrl,
+        category,
         inStock,
         customizationOptions,
       } = req.body;
 
-      if (!name || price === undefined) {
+      if (!name || !(Number(price) > 0)) {
         return res.status(400).json({
-          message: "Name and price are required",
+          message: "Name and a price above 0 are required",
         });
       }
 
@@ -39,6 +40,7 @@ export default requireAdmin(async function handler(
           description,
           price: Number(price),
           imageUrl,
+          category,
           inStock: inStock ?? true,
           customizationOptions: customizationOptions ?? undefined,
         },

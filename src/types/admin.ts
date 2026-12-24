@@ -39,3 +39,13 @@ export interface OrderItem {
   qty: number;
   price: number;
 }
+
+export type AdminProduct = {
+  id: string;
+  name: string;
+  description: string | null;
+  price: number;
+  category: string | null;
+  imageUrl: string | null;
+  inStock: boolean;
+};

@@ -14,7 +14,7 @@ export default requireAdmin(async function handler(req: NextApiRequest, res: Nex
     }
 
     if (req.method === "PUT") {
-      const { name, description, price, imageUrl, inStock, customizationOptions } = req.body;
+      const { name, description, price, imageUrl, category, inStock, customizationOptions } = req.body;
       const product = await prisma.product.update({
         where: { id },
         data: {
@@ -22,6 +22,7 @@ export default requireAdmin(async function handler(req: NextApiRequest, res: Nex
           description,
           price: price === undefined ? undefined : Number(price),
           imageUrl,
+          category,
           inStock,
           customizationOptions: customizationOptions ?? undefined,
         },
@@ -37,6 +38,9 @@ export default requireAdmin(async function handler(req: NextApiRequest, res: Nex
     res.setHeader("Allow", ["GET", "PUT", "DELETE"]);
     return res.status(405).json({ error: "Method not allowed" });
   } catch (error: any) {
+    if (error.code === "P2003") {
+      return res.status(409).json({ error: "This product is in an order. Mark it out of stock instead." });
+    }
     if (error.code === "P2025") return res.status(404).json({ error: "Not found" });
     console.error("Product API error:", error);
     return res.status(500).json({ error: "Server error" });

@@ -1,16 +1,16 @@
 import CartItem from "@/components/cart/CartItem";
 import CartSummary from "@/components/cart/CartSummary";
 import { useAuth } from "@/context/AuthContext";
-import router, { useRouter } from "next/router";
+import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 
-// inside Cart()
-const { user, loading } = useAuth();
+// // inside Cart()
+// const { user, loading } = useAuth();
 
-const handleCheckout = () => {
-  if (loading) return;
-  router.push(user ? "/checkout" : "/login?redirect=/checkout");
-};
+// const handleCheckout = () => {
+//   if (loading) return;
+//   router.push(user ? "/checkout" : "/login?redirect=/checkout");
+// };
 
 type CartItemType = {
   id: string;
@@ -23,6 +23,7 @@ type CartItemType = {
 export default function Cart() {
   const [cartItems, setCartItems] = useState<CartItemType[]>([]);
   const router = useRouter();
+  const { user, loading } = useAuth();
 
   // Load from localStorage on mount
   useEffect(() => {
@@ -60,12 +61,8 @@ export default function Cart() {
   };
     
   const handleCheckout = () => {
-    const user = localStorage.getItem("user");
-    if (!user) {
-      router.push("/login?redirect=/checkout");
-    } else {
-      router.push("/checkout");
-    }
+    if (loading) return;
+    router.push(user ? "/checkout" : "/login?redirect=/checkout");
   };
 
   return (

@@ -1,41 +1,39 @@
-import React from "react";
-import { Product } from "@/types/admin";
 import categories from "@/data/catalog";
-import { ProductRow } from "./ProductRow";
+import { AdminProduct } from "@/types/admin";
+import React from "react";
 
 interface Props {
-  products: Product[];
-  onEdit: (p: Product) => void;
+  products: AdminProduct[];
+  onEdit: (p: AdminProduct) => void;
   onDelete: (id: string) => void;
 }
 
-export const ProductTable: React.FC<Props> = ({ products, onEdit, onDelete }) => {
-  return (
-    <table className="admin-table">
-      <thead>
-        <tr>
-          <th>Name</th>
-          <th>Title</th>
-          <th>Description</th>
-          <th>Category</th>
-          <th>Image</th>
-          <th>Actions</th>
+export const ProductTable: React.FC<Props> = ({ products, onEdit, onDelete }) => (
+  <table className="admin-table">
+    <thead>
+      <tr>
+        <th>Image</th>
+        <th>Name</th>
+        <th>Category</th>
+        <th>Price</th>
+        <th>Stock</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {products.map((p) => (
+        <tr key={p.id}>
+          <td>{p.imageUrl ? <img src={p.imageUrl} alt={p.name} className="product-image" /> : "—"}</td>
+          <td>{p.name}</td>
+          <td>{categories.find((c) => c.id === p.category)?.label ?? p.category ?? "—"}</td>
+          <td>₹{p.price}</td>
+          <td>{p.inStock ? "In stock" : "Out of stock"}</td>
+          <td>
+            <button className="btn-edit" onClick={() => onEdit(p)}>Edit</button>
+            <button className="btn-delete" onClick={() => onDelete(p.id)}>Delete</button>
+          </td>
         </tr>
-      </thead>
-      <tbody>
-        {products.map((p) => {
-          const category = categories.find((c) => c.id === p.categoryId);
-          return (
-            <ProductRow
-              key={p.id}
-              product={p}
-              category={category?.label || p.categoryId}
-              onEdit={() => onEdit(p)}
-              onDelete={() => onDelete(p.id)}
-            />
-          );
-        })}
-      </tbody>
-    </table>
-  );
-};
+      ))}
+    </tbody>
+  </table>
+);
