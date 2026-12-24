@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { useRouter } from "next/router";
 import React from "react";
 
 type NavItem = { label: string; href: string; roles: ("admin" | "customer")[] };
@@ -16,6 +17,8 @@ interface Props {
 }
 
 export const AdminSidebar: React.FC<Props> = ({ userRole = "admin" }) => {
+  const { pathname } = useRouter();
+
   return (
     <aside className="admin-sidebar">
       <div className="admin-sidebar__brand">Shop Admin</div>
@@ -24,7 +27,7 @@ export const AdminSidebar: React.FC<Props> = ({ userRole = "admin" }) => {
           .filter((item) => item.roles.includes(userRole))
           .map((it) => (
             <Link key={it.href} href={it.href} legacyBehavior>
-              <a className="admin-sidebar__link">{it.label}</a>
+              <a className={pathname.startsWith(it.href) ? "admin-sidebar__link active" : "admin-sidebar__link"}>{it.label}</a>
             </Link>
           ))}
       </nav>

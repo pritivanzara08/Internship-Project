@@ -14,7 +14,7 @@ const CategoryCard: React.FC<CategoryCardProps> = ({ category, index }) => {
       className={`category-card fade-in-up`}
       style={{ animationDelay: `${index * 100}ms` }}
     >
-      <Link href={`/category/${category.id}`}>
+      <Link href={`/categories/${category.id}`}>
         <div className="category-card-inner">
           <img
             src={category.coverImage}

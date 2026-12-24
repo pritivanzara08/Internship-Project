@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import Link from "next/link";
 import { useRouter } from "next/router";
 import { addToCart } from "@/lib/cart";
 import ProductCard from "@/components/shop/ProductCard";
@@ -61,6 +62,10 @@ export default function CategoryPage() {
           <h1 className="category-title">{categoryInfo.label}</h1>
         </div>
       )}
+
+      <p className="chips">
+        <Link href="/products" className="chip">← All products</Link>
+      </p>
 
       {/* Products Grid */}
       <div className="product-grid">

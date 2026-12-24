@@ -11,15 +11,19 @@ import Footer from '@/components/layout/Footer';
 import Header from '@/components/layout/Header';
 import { AuthProvider } from '@/context/AuthContext';
 import type { AppProps } from 'next/app';
+import { useRouter } from 'next/router';
 
 function MyApp({ Component, pageProps }: AppProps) {
+  // Admin pages have their own layout, without the shop header and footer
+  const isAdminPage = useRouter().pathname.startsWith('/admin');
+
   return (
     <AuthProvider>
-      <Header />
-      <main className="main-content">
+      {!isAdminPage && <Header />}
+      <main className={isAdminPage ? undefined : "main-content"}>
         <Component {...pageProps} />
       </main>
-      <Footer />
+      {!isAdminPage && <Footer />}
     </AuthProvider>
   );
 }

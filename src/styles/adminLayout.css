@@ -183,3 +183,75 @@
     overflow-x: auto;
   }
 }
+.admin-sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  align-self: flex-start;
+}
+
+.admin-sidebar__link.active,
+.admin-sidebar__link:hover {
+  background: #2d2d2d;
+  color: #fff;
+}
+
+.admin-main > .admin-bar {
+  margin: 0;
+  padding: 12px 24px;
+  background: #fff;
+  border-bottom: 1px solid #e5e7eb;
+  flex-direction: row;
+  align-items: center;
+}
+
+.admin-bar__actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.admin-bar__actions button {
+  border: 1px solid #d1d5db;
+  background: #fff;
+  border-radius: 6px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+
+.stat-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 16px;
+}
+
+.stat-card {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.stat-card strong {
+  display: block;
+  font-size: 1.8rem;
+}
+
+.table-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.table-tools input,
+.table-tools select {
+  padding: 8px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+}
+
+.table-tools input {
+  flex: 1;
+  min-width: 200px;
+}

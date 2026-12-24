@@ -17,6 +17,7 @@ const categories: ProductCategory[] = [
   { id: 'anniversaryitems', label: 'Anniversary Items', coverImage: '/images/categories/anniversaryitems.jpeg' },
   { id: 'festiveitems', label: 'Festive Items', coverImage: '/images/categories/festiveitems.jpeg' },
   { id: 'leditems', label: 'LED Items', coverImage: '/images/categories/leditems.jpeg' },
+  { id: 'art', label: 'Resin Art', coverImage: '/images/products/resin_arts.png' },
 ];
 
 export default categories;

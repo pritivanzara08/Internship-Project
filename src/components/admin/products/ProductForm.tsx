@@ -61,7 +61,6 @@ export const ProductForm: React.FC<Props> = ({ initialData, onSave, onCancel }) 
         {options.map((c) => (
           <option key={c.id} value={c.id}>{c.label}</option>
         ))}
-        <option value="art">Resin Art</option>
       </select>
       <label>
         Photo

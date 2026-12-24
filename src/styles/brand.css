@@ -348,3 +348,26 @@ button:focus-visible {
     background: #fff;
     cursor: pointer;
 }
+
+/* Product filters */
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    margin: 0 1rem 1rem;
+}
+
+.chip {
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--maroon);
+    padding: 0.45rem 1rem;
+    cursor: pointer;
+}
+
+.chip[aria-pressed="true"] {
+    background: var(--maroon);
+    color: #fff;
+}
