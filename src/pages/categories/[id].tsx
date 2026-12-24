@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/router";
 import ProductCard from "@/components/shop/ProductCard";
 import { Product } from "@/types/admin";
-import productsData from "@/data/products";
+import { useProducts } from "@/hooks/useProducts";
 import categories from "@/data/catalog";
 // import "@/styles/theme.css";
 
@@ -11,6 +11,7 @@ const ITEMS_PER_PAGE = 6;
 export default function CategoryPage() {
   const router = useRouter();
   const { id } = router.query; // category id from URL
+  const { products } = useProducts();
 
   const [categoryProducts, setCategoryProducts] = useState<Product[]>([]);
   const [currentPage, setCurrentPage] = useState(1);
@@ -23,7 +24,7 @@ export default function CategoryPage() {
     if (!id) return;
 
     // Filter products by category
-    const filtered = productsData.filter((p) => p.categoryId === id);
+    const filtered = products.filter((p) => p.categoryId === id);
 
     setCategoryProducts(filtered);
     setCurrentPage(1); // reset page when category changes
@@ -38,7 +39,7 @@ export default function CategoryPage() {
     } else {
       setCategoryInfo(null);
     }
-  }, [id]);
+  }, [id, products]);
 
   // Pagination logic
   const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;

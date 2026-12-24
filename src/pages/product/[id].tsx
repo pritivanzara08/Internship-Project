@@ -1,13 +1,14 @@
 // src/pages/product/[id].tsx
 import { useRouter } from "next/router";
 import { useState, useEffect } from "react";
-import products from "@/data/products";
+import { useProducts } from "@/hooks/useProducts";
 import categories from "@/data/catalog";
 import { Product } from "@/types/admin";
 
 export default function ProductDetailsPage() {
   const router = useRouter();
   const { id } = router.query;
+  const { products, loading } = useProducts();
 
   const [product, setProduct] = useState<Product | null>(null);
   const [categoryLabel, setCategoryLabel] = useState("");
@@ -24,10 +25,10 @@ export default function ProductDetailsPage() {
         setCategoryLabel(category.label);
       }
     }
-  }, [id]);
+  }, [id, products]);
 
   if (!product) {
-    return <p className="loading">Loading product...</p>;
+    return <p className="loading">{loading ? "Loading product..." : "Product not found."}</p>;
   }
 
   const handleAddToCart = () => {

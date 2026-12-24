@@ -1,7 +1,7 @@
 // src/pages/search.tsx
 import { useRouter } from "next/router";
 import { useState, useMemo } from "react";
-import products from "@/data/products";
+import { useProducts } from "@/hooks/useProducts";
 import ProductCard from "@/components/shop/ProductCard";
 
 export default function SearchPage() {
@@ -12,6 +12,7 @@ export default function SearchPage() {
     const [sortOrder, setSortOrder] = useState("relevance");
     const [currentPage, setCurrentPage] = useState(1);
     const itemsPerPage = 6;
+    const { products } = useProducts();
 
     const filteredProducts = useMemo(() => {
         let result = products.filter((p) =>
@@ -25,7 +26,7 @@ export default function SearchPage() {
             result = result.sort((a, b) => (b.price ?? 0) - (a.price ?? 0));
         }
         return result;
-    }, [searchQuery, sortOrder]);
+    }, [products, searchQuery, sortOrder]);
 
     // ✅ Pagination
     const totalPages = Math.ceil(filteredProducts.length / itemsPerPage);

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { NextPage } from 'next';
 import ProductCard from '@/components/shop/ProductCard';
-import products from '@/data/products'; // adjust path if needed
+import { useProducts } from "@/hooks/useProducts";
 import { Product } from '@/types/admin';
 import Swal from 'sweetalert2';
 
@@ -9,8 +9,9 @@ const ProductsPage: NextPage = () => {
   // Pagination setup
   const [currentPage, setCurrentPage] = useState(1);
   const productsPerPage = 8;
+  const { products } = useProducts();
 
-  const totalPages = Math.ceil(products.length / productsPerPage);
+  const totalPages = Math.max(1, Math.ceil(products.length / productsPerPage));
 
   const indexOfLastProduct = currentPage * productsPerPage;
   const indexOfFirstProduct = indexOfLastProduct - productsPerPage;

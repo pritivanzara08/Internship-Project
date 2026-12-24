@@ -12,7 +12,9 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onAddToCart }) => {
       <img src={product.imageUrl} alt={product.name} />
       <h3>{product.name}</h3>
       <p>{product.description}</p>
-      <button onClick={() => onAddToCart(product)}>Add to Cart</button>
+      <button onClick={() => onAddToCart(product)} disabled={product.inStock === false}>
+        {product.inStock === false ? "Out of stock" : "Add to Cart"}
+      </button>
     </div>
   );
 };

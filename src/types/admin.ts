@@ -11,6 +11,7 @@ export type Product = {
   categoryId: string;
   price?: number;
   stock?: number;
+  inStock?: boolean;
   updatedAt?: string;
 };
 

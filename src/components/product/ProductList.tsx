@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import products from "@/data/products";
+import { useProducts } from "@/hooks/useProducts";
 // import css from "@/components/product/ProductList.module.css";
 import { Product } from "@/types/admin";
 import Swal from "sweetalert2";
@@ -18,7 +18,8 @@ export default function ProductList({
   title = "Featured Products",
   limit,
 }: ProductListProps) {
-  const [randomProducts, setRandomProducts] = useState<typeof products>([]);
+  const [randomProducts, setRandomProducts] = useState<Product[]>([]);
+  const { products } = useProducts();
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -44,7 +45,7 @@ export default function ProductList({
       }
     }
     setRandomProducts(filtered);
-  }, [category, searchQuery, limit]);
+  }, [products, category, searchQuery, limit]);
 
   const scroll = (direction: "left" | "right") => {
     if (scrollRef.current) {
@@ -92,12 +93,12 @@ export default function ProductList({
           <p>No products found.</p>
         ) : (
           randomProducts.map((p) => (
-            <div className="product-card">
+            <div className="product-card" key={p.id}>
               <img src={p.imageUrl} alt={p.name} />
               <div className="product-card-title">{p.name}</div>
               <div className="product-card-price">₹{p.price}</div>
               <div className="product-actions">
-                <button className="add-to-cart-btn" onClick={() => addToCart(p)}>
+                <button className="add-to-cart-btn" onClick={() => addToCart(p)} disabled={p.inStock === false}>
                   <FaShoppingCart /> Add
                 </button>
               </div>
