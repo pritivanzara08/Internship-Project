@@ -1,7 +1,16 @@
-import { useState, useEffect } from "react";
 import CartItem from "@/components/cart/CartItem";
 import CartSummary from "@/components/cart/CartSummary";
-import { useRouter } from "next/router";
+import { useAuth } from "@/context/AuthContext";
+import router, { useRouter } from "next/router";
+import { useEffect, useState } from "react";
+
+// inside Cart()
+const { user, loading } = useAuth();
+
+const handleCheckout = () => {
+  if (loading) return;
+  router.push(user ? "/checkout" : "/login?redirect=/checkout");
+};
 
 type CartItemType = {
   id: string;

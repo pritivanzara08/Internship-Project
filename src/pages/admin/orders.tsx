@@ -1,9 +1,10 @@
-import React, { useEffect, useState } from "react";
-import { useAuth } from "@/context/AuthContext";
-import { useRouter } from "next/router";
-import { AdminLayout } from "@/components/layout/AdminLayout";
 import { OrderTable } from "@/components/admin/orders/OrderTable";
+import { AdminLayout } from "@/components/layout/AdminLayout";
+import { useAuth } from "@/context/AuthContext";
+import { adminOnly } from "@/lib/adminPage";
 import { Order } from "@/types/admin";
+import { useRouter } from "next/router";
+import React, { useEffect, useState } from "react";
 
 export type OrderStatus =
   | "pending"
@@ -67,8 +68,13 @@ const AdminOrdersPage: React.FC = () => {
   };
 
   if (authLoading || fetching) return <p>Loading...</p>;
-  if (!user) return <p>No user found</p>;
-  if (!orders.length) return <p>No orders found.</p>;
+  if (!user) return <p>No user found.</p>;
+  if (!orders.length)
+    return (
+      <AdminLayout title="Orders" userRole={user.role}>
+        <p>No orders found.</p>
+      </AdminLayout>
+    );
 
   return (
     <AdminLayout title="Orders" userRole={user.role}>
@@ -83,3 +89,5 @@ const AdminOrdersPage: React.FC = () => {
 };
 
 export default AdminOrdersPage;
+
+export const getServerSideProps = adminOnly;

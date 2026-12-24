@@ -1,23 +1,12 @@
-import type { NextApiRequest, NextApiResponse } from "next";
-import dbConnect from "@/lib/dbConnect";
-import Order from "@/models/Order";
+import { prisma } from "@/lib/prisma";
+import { requireAdmin } from "@/lib/requireAuth";
 
-export default async function handler(req: NextApiRequest, res: NextApiResponse) {
-  await dbConnect();
-  if (req.method === "GET") {
-    const orders = await Order.find({});
-    return res.status(200).json(orders);
-  }
+export default requireAdmin(async (req, res) => {
+  if (req.method !== "GET") return res.status(405).json({ message: "Method not allowed" });
 
-  if (req.method === "POST") {
-    try {
-      const order = await Order.create(req.body);
-      return res.status(201).json(order);
-    } catch (error) {
-      console.error("Error creating order:", error);
-      return res.status(500).json({ message: "Internal server error" });
-    }
-  }
-
-  return res.status(405).json({ message: "Method not allowed" });
-}
+  const orders = await prisma.order.findMany({
+    include: { items: true },
+    orderBy: { createdAt: "desc" },
+  });
+  return res.status(200).json(orders);
+});

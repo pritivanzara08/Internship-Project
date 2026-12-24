@@ -1,5 +1,6 @@
 import "@/components/layout/Header.css";
 import "@/styles/adminLayout.css";
+// import "@/styles/brand.css";
 import "@/styles/brand.css";
 import "@/styles/cart.css";
 import "@/styles/globals.css"; // or your global css

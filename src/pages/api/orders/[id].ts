@@ -1,30 +1,31 @@
-import type { NextApiRequest, NextApiResponse } from "next";
-import dbConnect from "@/lib/dbConnect";
-import Order from "@/models/Order";
+import { OrderStatus } from "@/generated/prisma/client";
+import { prisma } from "@/lib/prisma";
+import { requireAdmin } from "@/lib/requireAuth";
 
-export default async function handler(req: NextApiRequest, res: NextApiResponse) {
-  await dbConnect();
-  const { id } = req.query;
+export default requireAdmin(async (req, res) => {
+  const id = String(req.query.id);
 
-  if (req.method === "GET") {
-    const order = await Order.findById(id);
-    return res.status(200).json(order);
-  }
-
-  if (req.method === "PATCH") {
-    try {
+  try {
+    if (req.method === "PATCH") {
       const { status } = req.body;
-      const order = await Order.findByIdAndUpdate(id, { status }, { new: true });
+      if (!Object.values(OrderStatus).includes(status)) {
+        return res.status(400).json({ message: "Invalid status" });
+      }
+      const order = await prisma.order.update({ where: { id }, data: { status } });
       return res.status(200).json(order);
-    } catch (err: any) {
-      return res.status(400).json({ message: err.message });
     }
-  }
 
-  if (req.method === "DELETE") {
-    await Order.findByIdAndDelete(id);
-    return res.status(200).json({ success: true });
-  }
+    if (req.method === "DELETE") {
+      await prisma.order.delete({ where: { id } });
+      return res.status(200).json({ success: true });
+    }
 
-  return res.status(405).json({ message: "Method not allowed" });
-}
+    return res.status(405).json({ message: "Method not allowed" });
+  } catch (error) {
+    if ((error as { code?: string }).code === "P2025") {
+      return res.status(404).json({ message: "Order not found" });
+    }
+    console.error("Order API error:", error);
+    return res.status(500).json({ message: "Server error" });
+  }
+});

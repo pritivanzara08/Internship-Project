@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from "react";
 import { AdminLayout } from "@/components/layout/AdminLayout";
-import { useRouter } from "next/router";
 import { useAuth } from "@/context/AuthContext";
+import { adminOnly } from "@/lib/adminPage";
+import { useRouter } from "next/router";
+import { useEffect, useState } from "react";
 
 interface DashboardData {
   usersCount: number;
@@ -58,3 +59,5 @@ export default function AdminDashboardPage() {
     </AdminLayout>
   );
 }
+
+export const getServerSideProps = adminOnly;

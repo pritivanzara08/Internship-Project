@@ -1,6 +1,7 @@
 // /pages/admin/products/index.tsx
 import { AdminLayout } from "@/components/layout/AdminLayout";
 import productsData from "@/data/products";
+import { adminOnly } from "@/lib/adminPage";
 import { Product } from "@/types/admin";
 import React, { useState } from "react";
 
@@ -50,3 +51,5 @@ const ProductsPage: React.FC = () => {
 };
 
 export default ProductsPage;
+
+export const getServerSideProps = adminOnly;

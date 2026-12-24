@@ -38,11 +38,19 @@
 /* admin_Sidebar */
 .admin-sidebar {
   width: 240px;
+  flex-shrink: 0;
   background: #111;
   color: #fff;
   padding: 20px;
-  height: 100vh;
-  position: fixed;
+}
+
+.admin-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.admin-main > .admin-header {
+  padding: 0 24px;
 }
 
 .admin-sidebar__brand {

@@ -1,5 +1,6 @@
 import { AdminLayout } from "@/components/layout/AdminLayout";
 import { useAdminAuth } from "@/hooks/useAuth";
+import { adminOnly } from "@/lib/adminPage";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
  
@@ -54,3 +55,6 @@ export default function AdminSettingsPage() {
     </AdminLayout>
   );
 }
+
+
+export const getServerSideProps = adminOnly;
