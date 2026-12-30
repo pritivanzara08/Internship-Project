@@ -1,8 +1,9 @@
-import { useState, useEffect, useRef } from "react";
-import { useProducts } from "@/hooks/useProducts";
-// import css from "@/components/product/ProductList.module.css";
-import { Product } from "@/types/admin";
 import { addToCart } from "@/lib/cart";
+import { formatINR } from "@/lib/pricing";
+import { useProducts } from "@/hooks/useProducts";
+import { Product } from "@/types/admin";
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 import { FaShoppingCart } from "react-icons/fa";
 
 type ProductListProps = {
@@ -25,19 +26,16 @@ export default function ProductList({
   useEffect(() => {
     let filtered = [...products];
 
-    //filter by category
     if (category) {
       filtered = filtered.filter((p) => p.categoryId === category);
     }
 
-    //filter by search query
     if (searchQuery) {
       filtered = filtered.filter((p) =>
-        p.name.toLowerCase().includes(searchQuery.toLowerCase())
+        p.name.toLowerCase().includes(searchQuery.toLowerCase()),
       );
     }
 
-    //shuffle + slice if no category/search given
     if (!category && !searchQuery) {
       filtered = [...products].sort(() => 0.5 - Math.random());
       if (limit) {
@@ -62,11 +60,20 @@ export default function ProductList({
     <div className="product-list">
       <h1 className="beautiful-title">{title}</h1>
 
-      {/* Scroll Buttons */}
-      <button className="scroll-btn scroll-left" onClick={() => scroll("left")}>
+      <button
+        type="button"
+        className="scroll-btn scroll-left"
+        aria-label="Scroll products left"
+        onClick={() => scroll("left")}
+      >
         &lt;
       </button>
-      <button className="scroll-btn scroll-right" onClick={() => scroll("right")}>
+      <button
+        type="button"
+        className="scroll-btn scroll-right"
+        aria-label="Scroll products right"
+        onClick={() => scroll("right")}
+      >
         &gt;
       </button>
 
@@ -74,18 +81,45 @@ export default function ProductList({
         {randomProducts.length === 0 ? (
           <p>No products found.</p>
         ) : (
-          randomProducts.map((p) => (
-            <div className="product-card" key={p.id}>
-              <img src={p.imageUrl} alt={p.name} />
-              <div className="product-card-title">{p.name}</div>
-              <div className="product-card-price">₹{p.price}</div>
-              <div className="product-actions">
-                <button className="add-to-cart-btn" onClick={() => addToCart(p)} disabled={p.inStock === false}>
-                  <FaShoppingCart /> {p.inStock === false ? "Out of stock" : "Add"}
-                </button>
+          randomProducts.map((p) => {
+            const isCustomizable = (p.customizationOptions?.length ?? 0) > 0;
+            const isOutOfStock = p.inStock === false;
+            return (
+              <div className="product-card sf-product-card" key={p.id}>
+                <Link href={`/product/${p.id}`} className="product-card-link">
+                  <div className="sf-product-img-wrap">
+                    {p.imageUrl ? (
+                      <img src={p.imageUrl} alt={p.name} />
+                    ) : (
+                      <div className="sf-product-img-fallback">Gift Article</div>
+                    )}
+                    {isCustomizable && <span className="sf-custom-badge">Customizable</span>}
+                  </div>
+                  <div className="product-card-title">{p.name}</div>
+                </Link>
+                <div className="product-card-price">{formatINR(p.price ?? 0)}</div>
+                <div className="product-actions">
+                  {isOutOfStock ? (
+                    <button type="button" className="add-to-cart-btn" disabled>
+                      Out of stock
+                    </button>
+                  ) : isCustomizable ? (
+                    <Link href={`/product/${p.id}`} className="sf-btn sf-btn--primary sf-btn--sm sf-btn--full">
+                      Customize
+                    </Link>
+                  ) : (
+                    <button
+                      type="button"
+                      className="add-to-cart-btn"
+                      onClick={() => addToCart(p)}
+                    >
+                      <FaShoppingCart /> Add
+                    </button>
+                  )}
+                </div>
               </div>
-            </div>
-          ))
+            );
+          })
         )}
       </div>
     </div>

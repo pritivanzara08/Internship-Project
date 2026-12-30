@@ -69,11 +69,21 @@ model Product {
 }
 
 model Order {
-  id           String      @id @default(cuid())
-  userId       String
-  customerName String
-  status       OrderStatus @default(pending)
-  total        Float
+  id              String      @id @default(cuid())
+  userId          String
+  customerName    String
+  status          OrderStatus @default(pending)
+  total           Float
+  subtotal        Float?
+  shippingFee     Float?      @default(0)
+  phone           String?
+  shippingAddress String?     @db.Text
+  landmark        String?
+  city            String?
+  state           String?
+  pinCode         String?
+  paymentMethod   String?     @default("cod")
+  giftMessage     String?     @db.Text
 
   user  User        @relation(fields: [userId], references: [id], onDelete: Cascade)
   items OrderItem[]
@@ -85,12 +95,13 @@ model Order {
 }
 
 model OrderItem {
-  id        String @id @default(cuid())
-  orderId   String
-  productId String
-  name      String
-  qty       Int
-  price     Float
+  id                String @id @default(cuid())
+  orderId           String
+  productId         String
+  name              String
+  qty               Int
+  price             Float
+  customizationData Json?
 
   order   Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
   product Product @relation(fields: [productId], references: [id], onDelete: Restrict)
@@ -113,4 +124,14 @@ model CartItem {
   @@unique([userId, productId])
   @@index([userId])
   @@index([productId])
+}
+
+model Inquiry {
+  id        String   @id @default(cuid())
+  fullName  String
+  email     String?
+  mobile    String
+  occasion  String?
+  message   String   @db.Text
+  createdAt DateTime @default(now())
 }

@@ -14,13 +14,17 @@ const Login: React.FC = () => {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
+  const rawRedirect = typeof router.query.redirect === 'string' ? router.query.redirect : '';
+  const safeRedirect =
+    rawRedirect.startsWith('/') && !rawRedirect.startsWith('//') ? rawRedirect : '/';
+
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
     setBusy(true);
     try {
       await login(email, password);
-      await router.push('/');
+      await router.push(safeRedirect);
     } catch {
       setError('Login failed. Check your email and password.');
     } finally {
@@ -54,7 +58,12 @@ const Login: React.FC = () => {
         </button>
       </form>
 
-      <p className={styles.footer}>New here? <Link href="/signup">Create an account</Link></p>
+      <p className={styles.footer}>
+        New here?{' '}
+        <Link href={safeRedirect !== '/' ? `/signup?redirect=${encodeURIComponent(safeRedirect)}` : '/signup'}>
+          Create an account
+        </Link>
+      </p>
     </AuthShell>
   );
 };
