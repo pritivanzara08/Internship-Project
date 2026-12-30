@@ -1,5 +1,5 @@
 // src/contexts/AuthContext.tsx
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 
 interface User {
   uid: string;
@@ -13,6 +13,7 @@ interface AuthContextProps {
   signup: (email: string, password: string, role: 'admin' | 'user') => Promise<void>;
   login: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
+  refreshUser: () => Promise<void>;
   loading: boolean;
 }
 
@@ -28,6 +29,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
+  const mapUser = (u: { id: string; email: string | null; role: string; name?: string | null }): User => ({
+    uid: u.id,
+    name: u.name || '',
+    email: u.email,
+    role: (u.role as string).toLowerCase() as 'admin' | 'customer',
+  });
+
   // Signup via Api
   const signup = async (email: string, password: string, role: 'admin' | 'user') => {
     const res = await fetch('/api/auth/signup', {
@@ -41,8 +49,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       throw new Error('Signup failed');
     }
     const data = await res.json();
-    const u = data.user;
-    setUser({ uid: u.id, email: u.email, role: (u.role as string).toLowerCase() as 'admin' | 'customer', name: u.name || '' });
+    setUser(mapUser(data.user));
   };
 
   // Login via Api
@@ -59,54 +66,47 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       throw new Error('Login failed');
     }
     const data = await res.json();
-    const u = data.user;
-    setUser({ uid: u.id, name: u.name || '', email: u.email , role: (u.role as string).toLowerCase() as 'admin' | 'customer' });
+    setUser(mapUser(data.user));
   };
 
-  //Logout via Api
+  // Logout via Api
   const logout = async () => {
-    const res = await fetch('/api/auth/logout', {
+    await fetch('/api/auth/logout', {
       method: 'POST',
       credentials: 'include',
     });
     setUser(null);
   };
 
-  // Hydrate on Load
-  useEffect(() => {
-    let mounted = true;
-
-    const fetchUser = async () => {
-      try {
-        const res = await fetch('/api/auth/user', {
-          method: 'GET',
-          credentials: 'include',
-        });
-        if (res.ok) {
-          const data = await res.json();
-          if (mounted && data?.user) {
-            const u = data.user;
-            setUser({ uid: u.id, name: u.name || '', email: u.email , role: (u.role as string).toLowerCase() as 'admin' | 'customer' });
-          }
-        } else {
-          if (mounted) setUser(null);
+  const refreshUser = useCallback(async () => {
+    try {
+      const res = await fetch('/api/auth/user', {
+        method: 'GET',
+        credentials: 'include',
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data?.user) {
+          setUser(mapUser(data.user));
+          return;
         }
-      } catch (error) {
-        if (mounted) setUser(null);
-        console.error('Error fetching user:', error);
-      } finally {
-        if (mounted) setLoading(false);
       }
-    };
-    fetchUser();
-
-    return () => {
-      mounted = false;
-    };
+      setUser(null);
+    } catch (error) {
+      setUser(null);
+      console.error('Error fetching user:', error);
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
+  // Hydrate on Load
+  useEffect(() => {
+    refreshUser();
+  }, [refreshUser]);
+
   return (
-    <AuthContext.Provider value={{ user, signup, login, logout, loading }}>
+    <AuthContext.Provider value={{ user, signup, login, logout, refreshUser, loading }}>
       {children}
     </AuthContext.Provider>
   );

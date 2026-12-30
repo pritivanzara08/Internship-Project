@@ -1,3 +1,4 @@
+import { normalizeCustomizationOptions } from "@/lib/customization";
 import { AdminProduct, Product } from "@/types/admin";
 import { useEffect, useState } from "react";
 
@@ -19,6 +20,7 @@ export function useProducts() {
             imageUrl: p.imageUrl ?? "",
             categoryId: p.category ?? "",
             inStock: p.inStock,
+            customizationOptions: normalizeCustomizationOptions(p.customizationOptions),
           })),
         ),
       )

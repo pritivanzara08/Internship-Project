@@ -3,6 +3,7 @@ import { useRouter } from "next/router";
 import React, { useEffect, useRef, useState } from "react";
 // import "@/components/layout/Header.css";
 import { useAuth } from "@/context/AuthContext";
+import { CART_UPDATED_EVENT, getCartCount } from "@/lib/cart";
 import {
   FaEnvelope,
   FaFacebook,
@@ -20,20 +21,35 @@ const Header: React.FC = () => {
   const router = useRouter();
   const { user, logout } = useAuth();
 
-  const [search, setSearch] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [cartCount, setCartCount] = useState(0);
   const userMenuRef = useRef<HTMLDivElement | null>(null);
 
   const toggleMenu = () => setMenuOpen(!menuOpen);
   const toggleUserMenu = () => setUserMenuOpen((s) => !s);
 
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (search.trim()) {
-      router.push(`/search?query=${encodeURIComponent(search)}`);
-    }
-  };
+  // Live cart item badge across tabs and pages
+  useEffect(() => {
+    const syncCount = () => setCartCount(getCartCount());
+    syncCount();
+    window.addEventListener(CART_UPDATED_EVENT, syncCount);
+    window.addEventListener("storage", syncCount);
+    return () => {
+      window.removeEventListener(CART_UPDATED_EVENT, syncCount);
+      window.removeEventListener("storage", syncCount);
+    };
+  }, []);
+
+  // Close menus on route navigation
+  useEffect(() => {
+    const closeMenus = () => {
+      setMenuOpen(false);
+      setUserMenuOpen(false);
+    };
+    router.events.on("routeChangeStart", closeMenus);
+    return () => router.events.off("routeChangeStart", closeMenus);
+  }, [router.events]);
 
   //close user menu on outside click
   useEffect(() => {
@@ -225,8 +241,17 @@ const Header: React.FC = () => {
         <div className="header-right">
           <SearchBar placeholder="Search For Gifts....." />
           {/* Login & Cart */}
-          <Link href="/cart" className="icon-link">
+          <Link
+            href="/cart"
+            className="icon-link sf-cart-icon-link"
+            aria-label={cartCount > 0 ? `Shopping cart, ${cartCount} items` : "Shopping cart"}
+          >
             <FaShoppingCart className="icon" />
+            {cartCount > 0 && (
+              <span className="sf-cart-badge" aria-hidden="true">
+                {cartCount > 99 ? "99+" : cartCount}
+              </span>
+            )}
           </Link>
         </div>
       </div>

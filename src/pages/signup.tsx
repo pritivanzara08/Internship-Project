@@ -43,7 +43,10 @@ const Signup: React.FC = () => {
           body: JSON.stringify({ ...details, contactNo }),
         });
         if (!res.ok) throw new Error((await res.json()).message || 'Signup failed');
-        await router.push('/login');
+        const rawRedirect = typeof router.query.redirect === 'string' ? router.query.redirect : '';
+        const safeRedirect =
+          rawRedirect.startsWith('/') && !rawRedirect.startsWith('//') ? rawRedirect : '';
+        await router.push(safeRedirect ? `/login?redirect=${encodeURIComponent(safeRedirect)}` : '/login');
       }
     } catch (err: any) {
       setError(err?.message || 'Something went wrong. Try again.');
