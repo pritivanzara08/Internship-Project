@@ -255,6 +255,9 @@ export default function CheckoutPage() {
               <Link href="/my-orders" className="sf-btn sf-btn--primary">
                 Track in My Orders
               </Link>
+              <Link href={`/orders/${placedOrder.id}/invoice`} className="sf-btn sf-btn--outline">
+                View / Print Invoice
+              </Link>
               <a
                 href={`https://wa.me/919054344963?text=${waText}`}
                 target="_blank"
