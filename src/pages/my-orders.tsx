@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import {
   FaBoxOpen,
   FaCheckCircle,
+  FaFileInvoice,
   FaMapMarkerAlt,
   FaTimesCircle,
   FaTruck,
@@ -234,6 +235,12 @@ export default function MyOrders() {
                     </div>
 
                     <div className="ord-actions">
+                      <Link
+                        href={`/orders/${order.id}/invoice`}
+                        className="sf-btn sf-btn--outline sf-btn--sm"
+                      >
+                        <FaFileInvoice /> Invoice
+                      </Link>
                       <a
                         href={`https://wa.me/919054344963?text=${waText}`}
                         target="_blank"

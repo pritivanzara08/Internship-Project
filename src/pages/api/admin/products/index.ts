@@ -1,3 +1,5 @@
+import { Prisma } from "@/generated/prisma/client";
+import { normalizeCustomizationOptions } from "@/lib/customization";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/requireAuth";
 import type { NextApiRequest, NextApiResponse } from "next";
@@ -34,6 +36,11 @@ export default requireAdmin(async function handler(
         });
       }
 
+      const normalizedOptions =
+        customizationOptions === undefined
+          ? []
+          : normalizeCustomizationOptions(customizationOptions);
+
       const product = await prisma.product.create({
         data: {
           name,
@@ -42,7 +49,7 @@ export default requireAdmin(async function handler(
           imageUrl,
           category,
           inStock: inStock ?? true,
-          customizationOptions: customizationOptions ?? undefined,
+          customizationOptions: normalizedOptions as unknown as Prisma.InputJsonValue,
         },
       });
 

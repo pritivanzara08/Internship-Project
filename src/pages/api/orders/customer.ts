@@ -1,4 +1,3 @@
-import type { NextApiResponse } from "next";
 import { Prisma } from "@/generated/prisma/client";
 import {
   normalizeCustomizationData,
@@ -8,6 +7,7 @@ import {
 import { calculateShipping } from "@/lib/pricing";
 import { prisma } from "@/lib/prisma";
 import { AuthenticatedReq, requireUser } from "@/lib/requireAuth";
+import type { NextApiResponse } from "next";
 
 type IncomingItem = {
   id?: string;
@@ -16,7 +16,7 @@ type IncomingItem = {
   customizationData?: Record<string, string>;
 };
 
-const VALID_PAYMENTS = new Set(["cod", "upi"]);
+const VALID_PAYMENTS = new Set(["upi"]);
 
 export default requireUser(async (req: AuthenticatedReq, res: NextApiResponse) => {
   const userId = req.user!.id;
@@ -73,10 +73,17 @@ export default requireUser(async (req: AuthenticatedReq, res: NextApiResponse) =
       const cleanCity = typeof city === "string" ? city.trim() : "";
       const cleanState = typeof state === "string" ? state.trim() : "";
       const cleanPin = typeof pinCode === "string" ? pinCode.replace(/\D/g, "") : "";
-      const cleanPayment =
-        typeof paymentMethod === "string" && VALID_PAYMENTS.has(paymentMethod)
-          ? paymentMethod
-          : "cod";
+      const requestedPayment =
+        typeof paymentMethod === "string" ? paymentMethod.trim().toLowerCase() : "";
+      if (requestedPayment && !VALID_PAYMENTS.has(requestedPayment)) {
+        return res.status(400).json({
+          message:
+            requestedPayment === "cod"
+              ? "Cash on Delivery (COD) is not available for customized orders. Please pay via UPI."
+              : "Unsupported payment method. Only UPI is currently accepted.",
+        });
+      }
+      const cleanPayment = "upi";
       const cleanGiftMessage = typeof giftMessage === "string" ? giftMessage.trim().slice(0, 500) : "";
 
       if (!cleanName) {

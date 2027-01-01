@@ -513,7 +513,7 @@ export default function ProductDetailsPage() {
               </div>
               <div>
                 <FaShieldAlt />
-                <span>COD &amp; UPI available</span>
+                <span>Prepaid UPI only (no COD)</span>
               </div>
             </div>
 
