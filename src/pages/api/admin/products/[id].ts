@@ -1,3 +1,5 @@
+import { Prisma } from "@/generated/prisma/client";
+import { normalizeCustomizationOptions } from "@/lib/customization";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/requireAuth";
 import type { NextApiRequest, NextApiResponse } from "next";
@@ -15,6 +17,10 @@ export default requireAdmin(async function handler(req: NextApiRequest, res: Nex
 
     if (req.method === "PUT") {
       const { name, description, price, imageUrl, category, inStock, customizationOptions } = req.body;
+      const normalizedOptions =
+        customizationOptions === undefined
+          ? undefined
+          : (normalizeCustomizationOptions(customizationOptions) as unknown as Prisma.InputJsonValue);
       const product = await prisma.product.update({
         where: { id },
         data: {
@@ -24,7 +30,7 @@ export default requireAdmin(async function handler(req: NextApiRequest, res: Nex
           imageUrl,
           category,
           inStock,
-          customizationOptions: customizationOptions ?? undefined,
+          customizationOptions: normalizedOptions,
         },
       });
       return res.status(200).json({ message: "Product updated", product });

@@ -8,6 +8,7 @@ import {
 import { calculateShipping } from "@/lib/pricing";
 import { prisma } from "@/lib/prisma";
 import { AuthenticatedReq, requireUser } from "@/lib/requireAuth";
+import { getSafeStoreSettings } from "@/lib/storeSettings";
 
 type IncomingItem = {
   id?: string;
@@ -16,7 +17,7 @@ type IncomingItem = {
   customizationData?: Record<string, string>;
 };
 
-const VALID_PAYMENTS = new Set(["cod", "upi"]);
+const VALID_PAYMENTS = new Set(["upi"]);
 
 export default requireUser(async (req: AuthenticatedReq, res: NextApiResponse) => {
   const userId = req.user!.id;
@@ -49,6 +50,15 @@ export default requireUser(async (req: AuthenticatedReq, res: NextApiResponse) =
 
   if (req.method === "POST") {
     try {
+      const settings = await getSafeStoreSettings();
+      if (settings.maintenanceMode || !settings.acceptingOrders) {
+        return res.status(503).json({
+          message:
+            settings.maintenanceMessage ||
+            "We are temporarily paused and not accepting new orders right now. Please try again later.",
+        });
+      }
+
       const {
         items,
         customerName,
@@ -73,10 +83,20 @@ export default requireUser(async (req: AuthenticatedReq, res: NextApiResponse) =
       const cleanCity = typeof city === "string" ? city.trim() : "";
       const cleanState = typeof state === "string" ? state.trim() : "";
       const cleanPin = typeof pinCode === "string" ? pinCode.replace(/\D/g, "") : "";
-      const cleanPayment =
-        typeof paymentMethod === "string" && VALID_PAYMENTS.has(paymentMethod)
-          ? paymentMethod
-          : "cod";
+      const requestedPayment =
+        typeof paymentMethod === "string" ? paymentMethod.trim().toLowerCase() : "";
+      const allowedPayments = settings.codEnabled ? new Set(["upi", "cod"]) : VALID_PAYMENTS;
+      if (requestedPayment && !allowedPayments.has(requestedPayment)) {
+        return res.status(400).json({
+          message:
+            requestedPayment === "cod"
+              ? "Cash on Delivery (COD) is not available for customized orders. Please pay via UPI."
+              : "Unsupported payment method. Only UPI is currently accepted.",
+        });
+      }
+      const cleanPayment = requestedPayment && allowedPayments.has(requestedPayment)
+        ? requestedPayment
+        : "upi";
       const cleanGiftMessage = typeof giftMessage === "string" ? giftMessage.trim().slice(0, 500) : "";
 
       if (!cleanName) {
@@ -150,7 +170,17 @@ export default requireUser(async (req: AuthenticatedReq, res: NextApiResponse) =
         });
       }
 
-      const shippingFee = calculateShipping(subtotal);
+      if (settings.minOrderValue > 0 && subtotal < settings.minOrderValue) {
+        return res.status(400).json({
+          message: `Minimum order value is ₹${settings.minOrderValue}. Please add more items to continue.`,
+        });
+      }
+
+      const shippingFee = calculateShipping(
+        subtotal,
+        settings.standardShippingFee,
+        settings.freeShippingThreshold,
+      );
       const total = subtotal + shippingFee;
 
       const order = await prisma.order.create({

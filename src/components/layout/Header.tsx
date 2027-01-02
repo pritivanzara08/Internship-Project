@@ -3,6 +3,7 @@ import { useRouter } from "next/router";
 import React, { useEffect, useRef, useState } from "react";
 // import "@/components/layout/Header.css";
 import { useAuth } from "@/context/AuthContext";
+import { useStoreSettings } from "@/context/StoreSettingsContext";
 import { CART_UPDATED_EVENT, getCartCount } from "@/lib/cart";
 import {
   FaEnvelope,
@@ -20,6 +21,12 @@ import SearchBar from "../common/SearchBar";
 const Header: React.FC = () => {
   const router = useRouter();
   const { user, logout } = useAuth();
+  const { settings } = useStoreSettings();
+
+  const waDigits = settings.whatsappNumber.replace(/\D/g, "") || "919054344963";
+  const supportPhone = settings.supportPhone || "+91-9054344963";
+  const supportEmail = settings.supportEmail || "giftarticle00@gmail.com";
+  const instagramUrl = settings.instagramUrl || "https://www.instagram.com/_gift_article/";
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
@@ -122,6 +129,7 @@ const Header: React.FC = () => {
   const adminLinks = [
     ["Dashboard", "/admin/dashboard"],
     ["Manage Products", "/admin/products"],
+    ["Manage Categories", "/admin/categories"],
     ["Manage Orders", "/admin/orders"],
     ["Settings", "/admin/settings"],
   ];
@@ -149,7 +157,7 @@ const Header: React.FC = () => {
           </a>
           <a
             className="whatsapp-link"
-            href="https://wa.me/message/V54FWAK6EAIHK1"
+            href={`https://wa.me/${waDigits}`}
             target="_blank"
             rel="noopener noreferrer"
           >
@@ -157,7 +165,7 @@ const Header: React.FC = () => {
           </a>
           <a
             className="instagram-link"
-            href="https://www.instagram.com/_gift_article/"
+            href={instagramUrl}
             target="_blank"
             rel="noopener noreferrer"
           >
@@ -165,10 +173,10 @@ const Header: React.FC = () => {
           </a>
           <div className="icon-text">
             <FaPhone className="icon" />
-            +91-9054344963
+            {supportPhone}
           </div>
-          <a href="mailto:giftarticle00@gmail.com" className="icon-text">
-            <FaEnvelope className="icon" /> giftarticle00@gmail.com
+          <a href={`mailto:${supportEmail}`} className="icon-text">
+            <FaEnvelope className="icon" /> {supportEmail}
           </a>
         </div>
         <div className="header-top-right">
@@ -210,7 +218,7 @@ const Header: React.FC = () => {
           <Link href="/">
             <div className="header-logo-section">
               <img src="/images/logo.png" alt="Logo" className="header-logo" />
-              <span className="header-title">Gift Article</span>
+              <span className="header-title">{settings.siteName}</span>
             </div>
           </Link>
         </div>
@@ -221,7 +229,7 @@ const Header: React.FC = () => {
               <Link href="/">Home</Link>
             </li>
             <li className="nav-item">
-              <Link href="/products">Products</Link>
+              <Link href="/categories">Products</Link>
             </li>
             <li className="nav-item">
               <Link href="/testimonials">Reviews</Link>

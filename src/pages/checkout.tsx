@@ -1,5 +1,6 @@
 import CustomizationSummary from "@/components/product/CustomizationSummary";
 import { useAuth } from "@/context/AuthContext";
+import { useStoreSettings } from "@/context/StoreSettingsContext";
 import { useProducts } from "@/hooks/useProducts";
 import { CartLine, clearCart, getCart } from "@/lib/cart";
 import {
@@ -25,6 +26,7 @@ import {
 export default function CheckoutPage() {
   const router = useRouter();
   const { user, loading: authLoading } = useAuth();
+  const { settings } = useStoreSettings();
   const { products, loading: productsLoading } = useProducts();
 
   const [cart, setCart] = useState<CartLine[]>([]);
@@ -38,7 +40,7 @@ export default function CheckoutPage() {
   const [city, setCity] = useState("");
   const [stateName, setStateName] = useState("");
   const [giftMessage, setGiftMessage] = useState("");
-  const [paymentMethod, setPaymentMethod] = useState<"cod" | "upi">("cod");
+  const [paymentMethod, setPaymentMethod] = useState<"upi" | "cod">("upi");
 
   const [pinStatus, setPinStatus] = useState("");
   const [pinLoading, setPinLoading] = useState(false);
@@ -102,7 +104,14 @@ export default function CheckoutPage() {
   const subtotal = items
     .filter((item) => item.inStock !== false)
     .reduce((sum, item) => sum + (item.price ?? 0) * item.quantity, 0);
-  const shippingFee = calculateShipping(subtotal);
+  const effectiveMethod = settings.codEnabled ? paymentMethod : "upi";
+  const belowMinOrder = settings.minOrderValue > 0 && subtotal > 0 && subtotal < settings.minOrderValue;
+  const ordersPaused = !settings.acceptingOrders;
+  const shippingFee = calculateShipping(
+    subtotal,
+    settings.standardShippingFee,
+    settings.freeShippingThreshold,
+  );
   const total = subtotal + shippingFee;
 
   const lookupPincode = async (pin: string) => {
@@ -131,8 +140,16 @@ export default function CheckoutPage() {
     const cleanPhone = phone.replace(/\D/g, "");
     const cleanPin = pinCode.replace(/\D/g, "");
 
+    if (ordersPaused) {
+      return setError("We are temporarily paused and not accepting new orders right now.");
+    }
     if (items.length === 0) return setError("Your cart is empty.");
     if (hasOutOfStock) return setError("Please remove out-of-stock items in your cart first.");
+    if (belowMinOrder) {
+      return setError(
+        `Minimum order value is ${formatINR(settings.minOrderValue)}. Please add more items to continue.`,
+      );
+    }
     if (!customerName.trim()) return setError("Please enter the recipient's full name.");
     if (!/^[6-9]\d{9}$/.test(cleanPhone)) {
       return setError("Enter a valid 10-digit Indian mobile number.");
@@ -166,7 +183,7 @@ export default function CheckoutPage() {
           city: city.trim(),
           state: stateName.trim(),
           pinCode: cleanPin,
-          paymentMethod,
+          paymentMethod: effectiveMethod,
           giftMessage: giftMessage.trim(),
         }),
       });
@@ -188,14 +205,15 @@ export default function CheckoutPage() {
   };
 
   if (placedOrder) {
+    const waDigits = settings.whatsappNumber.replace(/\D/g, "") || "919054344963";
     const waText = encodeURIComponent(
-      `Hi Gift Article! I just placed order #${placedOrder.id.slice(-8).toUpperCase()} for ${formatINR(placedOrder.total)} (${PAYMENT_METHOD_LABELS[placedOrder.paymentMethod ?? "cod"] ?? placedOrder.paymentMethod}).`,
+      `Hi ${settings.siteName}! I just placed order #${placedOrder.id.slice(-8).toUpperCase()} for ${formatINR(placedOrder.total)} (${PAYMENT_METHOD_LABELS[placedOrder.paymentMethod ?? "upi"] ?? placedOrder.paymentMethod}).`,
     );
 
     return (
       <>
         <Head>
-          <title>Order Confirmed | Gift Article</title>
+          <title>Order Confirmed | {settings.siteName}</title>
         </Head>
         <div className="sf-container">
           <div className="sf-confirm-card">
@@ -214,7 +232,7 @@ export default function CheckoutPage() {
               <div>
                 <span>Payment</span>
                 <strong>
-                  {PAYMENT_METHOD_LABELS[placedOrder.paymentMethod ?? "cod"] ?? "Cash on Delivery"}
+                  {PAYMENT_METHOD_LABELS[placedOrder.paymentMethod ?? "upi"] ?? PAYMENT_METHOD_LABELS.upi}
                 </strong>
               </div>
               <div>
@@ -224,9 +242,26 @@ export default function CheckoutPage() {
             </div>
 
             {placedOrder.paymentMethod === "upi" && (
-              <div className="sf-alert sf-alert--info">
-                Our team will share our verified UPI QR / ID on WhatsApp or call at{" "}
-                <strong>+91 {placedOrder.phone}</strong> to confirm your order before crafting.
+              <div className="sf-alert sf-alert--info sf-upi-confirm">
+                <div>
+                  <p style={{ margin: "0 0 6px" }}>
+                    {settings.upiPaymentNote ||
+                      `Our team will share our verified UPI QR / ID on WhatsApp or call at +91 ${placedOrder.phone} to confirm your order before crafting.`}
+                  </p>
+                  {settings.upiId && (
+                    <p style={{ margin: 0 }}>
+                      <strong>UPI ID:</strong> {settings.upiId}
+                      {settings.upiMerchantName ? ` (${settings.upiMerchantName})` : ""}
+                    </p>
+                  )}
+                </div>
+                {settings.upiQrUrl && (
+                  <img
+                    src={settings.upiQrUrl}
+                    alt="Verified UPI QR code"
+                    className="sf-upi-qr"
+                  />
+                )}
               </div>
             )}
 
@@ -256,7 +291,7 @@ export default function CheckoutPage() {
                 Track in My Orders
               </Link>
               <a
-                href={`https://wa.me/919054344963?text=${waText}`}
+                href={`https://wa.me/${waDigits}?text=${waText}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="sf-btn sf-btn--whatsapp"
@@ -464,38 +499,51 @@ export default function CheckoutPage() {
                 <FaLock /> Payment Method
               </h2>
               <div className="co-payments">
-                <label className={`co-pay-option${paymentMethod === "cod" ? " active" : ""}`}>
-                  <input
-                    type="radio"
-                    name="paymentMethod"
-                    value="cod"
-                    checked={paymentMethod === "cod"}
-                    onChange={() => setPaymentMethod("cod")}
-                  />
-                  <FaMoneyBillWave className="co-pay-icon" />
-                  <div>
-                    <strong>Cash on Delivery (COD)</strong>
-                    <small>Pay in cash or UPI when your gift arrives.</small>
-                  </div>
-                </label>
-
-                <label className={`co-pay-option${paymentMethod === "upi" ? " active" : ""}`}>
+                <label className={`co-pay-option${effectiveMethod === "upi" ? " active" : ""}`}>
                   <input
                     type="radio"
                     name="paymentMethod"
                     value="upi"
-                    checked={paymentMethod === "upi"}
+                    checked={effectiveMethod === "upi"}
                     onChange={() => setPaymentMethod("upi")}
                   />
                   <FaQrcode className="co-pay-icon" />
                   <div>
                     <strong>UPI (Pay on Confirmation)</strong>
                     <small>
-                      We&apos;ll share our verified UPI QR on WhatsApp once we confirm your custom
-                      design.
+                      {settings.upiPaymentNote ||
+                        "We'll share our verified UPI QR on WhatsApp once we confirm your custom design."}
                     </small>
+                    {settings.upiId && (
+                      <small style={{ display: "block", marginTop: 4 }}>
+                        UPI ID: <strong>{settings.upiId}</strong>
+                        {settings.upiMerchantName ? ` (${settings.upiMerchantName})` : ""}
+                      </small>
+                    )}
                   </div>
                 </label>
+
+                {settings.codEnabled ? (
+                  <label className={`co-pay-option${effectiveMethod === "cod" ? " active" : ""}`}>
+                    <input
+                      type="radio"
+                      name="paymentMethod"
+                      value="cod"
+                      checked={effectiveMethod === "cod"}
+                      onChange={() => setPaymentMethod("cod")}
+                    />
+                    <FaMoneyBillWave className="co-pay-icon" />
+                    <div>
+                      <strong>Cash on Delivery (COD)</strong>
+                      <small>Pay in cash or UPI when your gift arrives.</small>
+                    </div>
+                  </label>
+                ) : (
+                  <p className="sf-alert sf-alert--info" style={{ margin: 0 }}>
+                    Cash on Delivery (COD) is not available because each gift is handcrafted and
+                    customized to order.
+                  </p>
+                )}
               </div>
             </section>
           </div>
@@ -544,10 +592,22 @@ export default function CheckoutPage() {
                 </div>
               </div>
 
+              {ordersPaused && (
+                <p className="sf-alert sf-alert--error" style={{ marginBottom: 10 }}>
+                  New orders are temporarily paused. Please check back soon.
+                </p>
+              )}
+
+              {belowMinOrder && (
+                <p className="sf-alert sf-alert--info" style={{ marginBottom: 10 }}>
+                  Minimum order value is {formatINR(settings.minOrderValue)}.
+                </p>
+              )}
+
               <button
                 type="submit"
                 className="sf-btn sf-btn--primary sf-btn--lg sf-btn--full"
-                disabled={submitting || hasOutOfStock}
+                disabled={submitting || hasOutOfStock || ordersPaused || belowMinOrder}
               >
                 {submitting ? "Placing Order…" : `Place Order • ${formatINR(total)}`}
               </button>

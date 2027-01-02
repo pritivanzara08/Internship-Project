@@ -4,8 +4,8 @@ import { useRouter } from "next/router";
 import { addToCart } from "@/lib/cart";
 import ProductCard from "@/components/shop/ProductCard";
 import { Product } from "@/types/admin";
+import { useCategories } from "@/hooks/useCategories";
 import { useProducts } from "@/hooks/useProducts";
-import categories from "@/data/catalog";
 // import "@/styles/theme.css";
 
 const ITEMS_PER_PAGE = 6;
@@ -14,6 +14,7 @@ export default function CategoryPage() {
   const router = useRouter();
   const { id } = router.query; // category id from URL
   const { products } = useProducts();
+  const { categories } = useCategories();
 
   const [categoryProducts, setCategoryProducts] = useState<Product[]>([]);
   const [currentPage, setCurrentPage] = useState(1);
@@ -41,7 +42,7 @@ export default function CategoryPage() {
     } else {
       setCategoryInfo(null);
     }
-  }, [id, products]);
+  }, [categories, id, products]);
 
   // Pagination logic
   const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;

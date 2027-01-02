@@ -1082,6 +1082,12 @@
   color: #92400e;
 }
 
+.ord-status--design_proof {
+  background: #f3e8ff;
+  color: #6b21a8;
+}
+
+.ord-status--crafting,
 .ord-status--processing {
   background: #dbeafe;
   color: #1e40af;
@@ -1104,7 +1110,7 @@
 
 .ord-stepper {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   gap: 0.4rem;
   margin: 1rem 0;
   text-align: center;
