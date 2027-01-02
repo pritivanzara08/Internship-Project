@@ -1,8 +1,8 @@
 // src/components/search/SearchBar.tsx
-import { useState, useEffect, useRef } from "react";
-import { useRouter } from "next/router";
+import { useCategories } from "@/hooks/useCategories";
 import { useProducts } from "@/hooks/useProducts";
-import categories from "@/data/catalog";
+import { useRouter } from "next/router";
+import { useEffect, useRef, useState } from "react";
 
 interface SearchBarProps {
   placeholder?: string;
@@ -17,6 +17,7 @@ export default function SearchBar({
   const [highlightIndex, setHighlightIndex] = useState<number>(-1);
   const router = useRouter();
   const { products } = useProducts();
+  const { categories } = useCategories();
   const wrapperRef = useRef<HTMLDivElement>(null);
 
   // Close dropdown if clicked outside

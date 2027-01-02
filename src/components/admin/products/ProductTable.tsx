@@ -1,4 +1,4 @@
-import categories from "@/data/catalog";
+import { useCategories } from "@/hooks/useCategories";
 import { normalizeCustomizationOptions } from "@/lib/customization";
 import { formatINR } from "@/lib/pricing";
 import { AdminProduct } from "@/types/admin";
@@ -11,7 +11,9 @@ interface Props {
   onToggleStock: (p: AdminProduct) => void;
 }
 
-export const ProductTable: React.FC<Props> = ({ products, onEdit, onDelete, onToggleStock }) => (
+export const ProductTable: React.FC<Props> = ({ products, onEdit, onDelete, onToggleStock }) => {
+  const { categories } = useCategories();
+  return (
   <table className="admin-table">
     <thead>
       <tr>
@@ -58,4 +60,5 @@ export const ProductTable: React.FC<Props> = ({ products, onEdit, onDelete, onTo
       })}
     </tbody>
   </table>
-);
+  );
+};

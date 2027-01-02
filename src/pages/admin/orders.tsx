@@ -2,7 +2,7 @@ import { OrderTable } from "@/components/admin/orders/OrderTable";
 import { AdminLayout } from "@/components/layout/AdminLayout";
 import { useAuth } from "@/context/AuthContext";
 import { adminOnly } from "@/lib/adminPage";
-import type { Order, OrderStatus } from "@/types/admin";
+import { ORDER_STATUS_OPTIONS, type Order, type OrderStatus } from "@/types/admin";
 import { useRouter } from "next/router";
 import React, { useEffect, useState } from "react";
 
@@ -140,11 +140,11 @@ const AdminOrdersPage: React.FC = () => {
           onChange={(e) => setStatusFilter(e.target.value)}
         >
           <option value="">All statuses</option>
-          <option value="pending">Pending</option>
-          <option value="processing">Processing</option>
-          <option value="shipped">Shipped</option>
-          <option value="delivered">Delivered</option>
-          <option value="cancelled">Cancelled</option>
+          {ORDER_STATUS_OPTIONS.map((opt) => (
+            <option key={opt.value} value={opt.value}>
+              {opt.label}
+            </option>
+          ))}
         </select>
       </div>
 

@@ -7,6 +7,7 @@ type NavItem = { label: string; href: string; roles: ("admin" | "customer")[] };
 const items: NavItem[] = [
   { label: "Dashboard", href: "/admin/dashboard", roles: ["admin"] },
   { label: "Products", href: "/admin/products", roles: ["admin"] },
+  { label: "Categories", href: "/admin/categories", roles: ["admin"] },
   { label: "Orders", href: "/admin/orders", roles: ["admin"] },
   { label: "Inquiries", href: "/admin/inquiries", roles: ["admin"] },
   { label: "Customers", href: "/admin/customers", roles: ["admin"] },

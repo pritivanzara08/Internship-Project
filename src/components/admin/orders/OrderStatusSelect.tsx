@@ -1,6 +1,5 @@
+import { ORDER_STATUS_OPTIONS } from "@/types/admin";
 import React from "react";
-
-const statuses = ["pending", "processing", "shipped", "delivered", "cancelled"];
 
 export const OrderStatusSelect: React.FC<{
   value: string;
@@ -12,9 +11,9 @@ export const OrderStatusSelect: React.FC<{
       onChange={(e) => onChange(e.target.value)}
       className="order-status-select"
     >
-      {statuses.map((s) => (
-        <option key={s} value={s}>
-          {s.charAt(0).toUpperCase() + s.slice(1)}
+      {ORDER_STATUS_OPTIONS.map((opt) => (
+        <option key={opt.value} value={opt.value}>
+          {opt.label}
         </option>
       ))}
     </select>

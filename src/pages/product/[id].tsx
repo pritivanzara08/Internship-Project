@@ -1,12 +1,13 @@
 import { useAuth } from "@/context/AuthContext";
-import categories from "@/data/catalog";
+import { useStoreSettings } from "@/context/StoreSettingsContext";
+import { useCategories } from "@/hooks/useCategories";
 import { addToCart } from "@/lib/cart";
 import {
   normalizeCustomizationData,
   normalizeCustomizationOptions,
   validateCustomization,
 } from "@/lib/customization";
-import { FREE_SHIPPING_THRESHOLD, formatINR } from "@/lib/pricing";
+import { formatINR } from "@/lib/pricing";
 import type { AdminProduct, Product } from "@/types/admin";
 import type { CustomizationData, CustomizationOption } from "@/types/customization";
 import Head from "next/head";
@@ -28,6 +29,8 @@ import {
 export default function ProductDetailsPage() {
   const router = useRouter();
   const { user } = useAuth();
+  const { settings } = useStoreSettings();
+  const { categories } = useCategories();
   const id = typeof router.query.id === "string" ? router.query.id : "";
 
   const [product, setProduct] = useState<Product | null>(null);
@@ -89,7 +92,7 @@ export default function ProductDetailsPage() {
 
   const category = useMemo(
     () => categories.find((c) => c.id === product?.categoryId),
-    [product?.categoryId],
+    [categories, product?.categoryId],
   );
 
   const options: CustomizationOption[] = product?.customizationOptions ?? [];
@@ -505,15 +508,19 @@ export default function ProductDetailsPage() {
             <div className="pdp-trust-grid">
               <div>
                 <FaTruck />
-                <span>Free delivery on orders above {formatINR(FREE_SHIPPING_THRESHOLD)}</span>
+                <span>
+                  {settings.freeShippingThreshold > 0
+                    ? `Free delivery on orders above ${formatINR(settings.freeShippingThreshold)}`
+                    : `Standard delivery ${formatINR(settings.standardShippingFee)}`}
+                </span>
               </div>
               <div>
                 <FaGift />
-                <span>Handcrafted to order in India</span>
+                <span>Handcrafted in {settings.craftingLeadTime}</span>
               </div>
               <div>
                 <FaShieldAlt />
-                <span>Prepaid UPI only (no COD)</span>
+                <span>{settings.codEnabled ? "UPI & COD available" : "Prepaid UPI only (no COD)"}</span>
               </div>
             </div>
 
@@ -522,7 +529,7 @@ export default function ProductDetailsPage() {
                 <FaArrowLeft /> Back
               </button>
               <a
-                href={`https://wa.me/919054344963?text=${whatsappText}`}
+                href={`https://wa.me/${settings.whatsappNumber.replace(/\D/g, "") || "919054344963"}?text=${whatsappText}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="sf-btn sf-btn--whatsapp"

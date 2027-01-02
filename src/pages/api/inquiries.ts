@@ -1,6 +1,6 @@
-import type { NextApiRequest, NextApiResponse } from "next";
 import { prisma } from "@/lib/prisma";
 import { sendEmail } from "@/utils/sendEmail";
+import type { NextApiRequest, NextApiResponse } from "next";
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== "POST") {
@@ -42,8 +42,11 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
     // Optional SMTP notification when configured; never block customer success on mail failure
     if (process.env.EMAIL_USER && process.env.EMAIL_PASS) {
+      const { getSafeStoreSettings } = await import("@/lib/storeSettings");
+      const settings = await getSafeStoreSettings();
+      const recipient = settings.notificationEmail || process.env.EMAIL_USER;
       sendEmail(
-        process.env.EMAIL_USER,
+        recipient,
         `New Gift Inquiry from ${cleanName}${cleanOccasion ? ` (${cleanOccasion})` : ""}`,
         `Name: ${cleanName}\nMobile: +91 ${cleanMobile}\nEmail: ${cleanEmail || "N/A"}\nOccasion: ${cleanOccasion || "N/A"}\n\nMessage:\n${cleanMessage}`,
       ).catch((err) => console.error("Inquiry email notification failed:", err));

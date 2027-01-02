@@ -1,7 +1,7 @@
 import CustomizationSummary from "@/components/product/CustomizationSummary";
 import { hasCustomization, normalizeCustomizationOptions } from "@/lib/customization";
 import { formatINR, PAYMENT_METHOD_LABELS } from "@/lib/pricing";
-import { Order, OrderStatus } from "@/types/admin";
+import { Order, ORDER_STATUS_OPTIONS, OrderStatus } from "@/types/admin";
 import React, { useState } from "react";
 
 interface Props {
@@ -80,11 +80,11 @@ export const OrderRow: React.FC<Props> = ({ order, onStatusChange, onDelete }) =
             value={order.status}
             onChange={(e) => onStatusChange(order.id, e.target.value as OrderStatus)}
           >
-            <option value="pending">Pending</option>
-            <option value="processing">Processing</option>
-            <option value="shipped">Shipped</option>
-            <option value="delivered">Delivered</option>
-            <option value="cancelled">Cancelled</option>
+            {ORDER_STATUS_OPTIONS.map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                {opt.label}
+              </option>
+            ))}
           </select>
         </td>
         <td>

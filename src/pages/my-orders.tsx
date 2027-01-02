@@ -15,10 +15,12 @@ import {
   FaWhatsapp,
 } from "react-icons/fa";
 
-const STEPS: OrderStatus[] = ["pending", "processing", "shipped", "delivered"];
+const STEPS: OrderStatus[] = ["pending", "processing", "design_proof", "crafting", "shipped", "delivered"];
 const STATUS_LABELS: Record<OrderStatus, string> = {
   pending: "Order Placed",
-  processing: "Crafting Gift",
+  processing: "Order in Processing",
+  design_proof: "Ready for Design Preview",
+  crafting: "Crafting Gift",
   shipped: "Shipped",
   delivered: "Delivered",
   cancelled: "Cancelled",
@@ -138,7 +140,9 @@ export default function MyOrders() {
             {orders.map((order) => {
               const shortId = order.id.slice(-8).toUpperCase();
               const isCancelled = order.status === "cancelled";
-              const stepIdx = STEPS.indexOf(order.status);
+              const stepStatus: OrderStatus =
+                order.status === "processing" ? "crafting" : order.status;
+              const stepIdx = STEPS.indexOf(stepStatus);
               const dateText = new Date(order.createdAt).toLocaleDateString("en-IN", {
                 day: "numeric",
                 month: "short",

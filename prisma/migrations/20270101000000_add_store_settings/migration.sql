@@ -1,0 +1,30 @@
+-- CreateTable
+CREATE TABLE `StoreSetting` (
+    `id` VARCHAR(191) NOT NULL DEFAULT 'default',
+    `siteName` VARCHAR(191) NOT NULL DEFAULT 'Gift Article Store',
+    `tagline` VARCHAR(255) NULL,
+    `supportEmail` VARCHAR(191) NULL,
+    `supportPhone` VARCHAR(191) NULL,
+    `whatsappNumber` VARCHAR(191) NOT NULL DEFAULT '919054344963',
+    `instagramUrl` VARCHAR(191) NULL,
+    `studioAddress` TEXT NULL,
+    `standardShippingFee` DOUBLE NOT NULL DEFAULT 60,
+    `freeShippingThreshold` DOUBLE NOT NULL DEFAULT 999,
+    `minOrderValue` DOUBLE NOT NULL DEFAULT 0,
+    `upiId` VARCHAR(191) NULL,
+    `upiMerchantName` VARCHAR(191) NULL,
+    `upiQrUrl` VARCHAR(191) NULL,
+    `upiPaymentNote` TEXT NULL,
+    `codEnabled` BOOLEAN NOT NULL DEFAULT false,
+    `craftingLeadTime` VARCHAR(191) NOT NULL DEFAULT '3-5 business days',
+    `giftWrapFee` DOUBLE NOT NULL DEFAULT 0,
+    `announcementEnabled` BOOLEAN NOT NULL DEFAULT false,
+    `announcementText` VARCHAR(300) NULL,
+    `acceptingOrders` BOOLEAN NOT NULL DEFAULT true,
+    `maintenanceMode` BOOLEAN NOT NULL DEFAULT false,
+    `maintenanceMessage` TEXT NULL,
+    `notificationEmail` VARCHAR(191) NULL,
+    `updatedAt` DATETIME(3) NOT NULL,
+
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;

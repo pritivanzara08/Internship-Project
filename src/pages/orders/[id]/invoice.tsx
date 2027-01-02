@@ -10,6 +10,8 @@ import { FaArrowLeft, FaPrint } from "react-icons/fa";
 
 const STATUS_LABELS: Record<Order["status"], string> = {
     pending: "Order Placed",
+    design_proof: "Design Proof",
+    crafting: "Crafting Gift",
     processing: "Crafting Gift",
     shipped: "Shipped",
     delivered: "Delivered",

@@ -1,10 +1,8 @@
-import categories from "@/data/catalog";
+import { useCategories } from "@/hooks/useCategories";
 import { normalizeCustomizationOptions } from "@/lib/customization";
 import { AdminProduct } from "@/types/admin";
 import type { CustomizationOptionType } from "@/types/customization";
 import React, { useRef, useState } from "react";
-
-const categoryOptions = Array.from(new Map(categories.map((c) => [c.id, c])).values());
 
 interface OptionDraft {
   key: string;
@@ -40,6 +38,7 @@ interface Props {
 export const ProductForm: React.FC<Props> = ({ initialData, onSave, onCancel }) => {
   const nextKey = useRef(0);
   const makeKey = () => `opt-${nextKey.current++}`;
+  const { categories: categoryOptions } = useCategories();
 
   const [form, setForm] = useState<AdminProduct>(
     initialData ?? {

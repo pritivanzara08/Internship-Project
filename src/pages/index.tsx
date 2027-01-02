@@ -7,13 +7,14 @@ import Gallery from "@/components/sections/Gallery";
 import Hero from "@/components/sections/Hero";
 import Testimonials from "@/components/sections/Testimonials";
 import CategoryCard from "@/components/shop/CategoryCard";
-import categories from "@/data/catalog";
+import { useCategories } from "@/hooks/useCategories";
 import InquiryFormPage from "./inquiry-form";
 // import "@/styles/theme.css";
 
 export default function Home() {
   const [searchQuery] = useState("");
   const [selectedCategory] = useState("");
+  const { categories } = useCategories();
   return (
     <>
       <Hero />

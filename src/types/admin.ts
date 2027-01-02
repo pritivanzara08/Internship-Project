@@ -2,7 +2,27 @@ import type { CustomizationData, CustomizationOption } from "@/types/customizati
 
 export type UserRole = "admin" | "customer";
 
-export type OrderStatus = "pending" | "processing" | "shipped" | "delivered" | "cancelled";
+export type OrderStatus = "pending" | "processing" | "design_proof" | "crafting" | "shipped" | "delivered" | "cancelled";
+
+export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
+  pending: "Pending",
+  processing: "Processing",
+  design_proof: "Design Proof",
+  crafting: "Crafting",
+  shipped: "Shipped",
+  delivered: "Delivered",
+  cancelled: "Cancelled",
+};
+
+export const ORDER_STATUS_OPTIONS: { value: OrderStatus; label: string }[] = [
+  { value: "pending", label: "Pending" },
+  { value: "processing", label: "Processing" },
+  { value: "design_proof", label: "Design Proof" },
+  { value: "crafting", label: "Crafting" },
+  { value: "shipped", label: "Shipped" },
+  { value: "delivered", label: "Delivered" },
+  { value: "cancelled", label: "Cancelled" },
+];
 
 export type Product = {
   id: string;

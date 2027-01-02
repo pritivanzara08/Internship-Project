@@ -15,6 +15,8 @@ enum UserRole {
 enum OrderStatus {
   pending
   processing
+  design_proof
+  crafting
   shipped
   delivered
   cancelled
@@ -134,4 +136,48 @@ model Inquiry {
   occasion  String?
   message   String   @db.Text
   createdAt DateTime @default(now())
+}
+
+
+model StoreSetting {
+  id                    String   @id @default("default")
+  siteName              String   @default("Gift Article Store")
+  tagline               String?  @db.VarChar(255)
+  supportEmail          String?
+  supportPhone          String?
+  whatsappNumber        String   @default("919054344963")
+  instagramUrl          String?
+  studioAddress         String?  @db.Text
+
+  standardShippingFee   Float    @default(60)
+  freeShippingThreshold Float    @default(999)
+  minOrderValue         Float    @default(0)
+
+  upiId                 String?
+  upiMerchantName       String?
+  upiQrUrl              String?
+  upiPaymentNote        String?  @db.Text
+  codEnabled            Boolean  @default(false)
+
+  craftingLeadTime      String   @default("3-5 business days")
+  giftWrapFee           Float    @default(0)
+  announcementEnabled   Boolean  @default(false)
+  announcementText      String?  @db.VarChar(300)
+
+  acceptingOrders       Boolean  @default(true)
+  maintenanceMode       Boolean  @default(false)
+  maintenanceMessage    String?  @db.Text
+  notificationEmail     String?
+
+  updatedAt             DateTime @updatedAt
+}
+
+model Category {
+  id         String   @id
+  label      String
+  coverImage String
+  sortOrder  Int      @default(0)
+  isActive   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
 }

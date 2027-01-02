@@ -2,6 +2,8 @@ import { AdminLayout } from "@/components/layout/AdminLayout";
 import { useAuth } from "@/context/AuthContext";
 import { adminOnly } from "@/lib/adminPage";
 import { formatINR } from "@/lib/pricing";
+import { ORDER_STATUS_LABELS, type OrderStatus } from "@/types/admin";
+
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
@@ -152,7 +154,7 @@ export default function AdminDashboardPage() {
                       <div className="dashboard-list__right">
                         <strong>{formatINR(order.total)}</strong>
                         <span className={`admin-badge admin-badge--status-${order.status}`}>
-                          {order.status}
+                          {ORDER_STATUS_LABELS[order.status as OrderStatus] ?? order.status}
                         </span>
                       </div>
                     </li>

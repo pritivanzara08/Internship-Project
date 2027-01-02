@@ -1,13 +1,11 @@
 import ProductCard from "@/components/shop/ProductCard";
-import categories from "@/data/catalog";
+import { useCategories } from "@/hooks/useCategories";
 import { useProducts } from "@/hooks/useProducts";
 import { addToCart } from "@/lib/cart";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 
 const PER_PAGE = 8;
-// Each category once, even if the test data repeats it
-const categoryList = Array.from(new Map(categories.map((c) => [c.id, c])).values());
 const budgets = [
   { id: "", label: "Any price", match: () => true },
   { id: "low", label: "Under ₹500", match: (price: number) => price < 500 },
@@ -17,6 +15,7 @@ const budgets = [
 
 export default function ProductsPage() {
   const router = useRouter();
+  const { categories: categoryList } = useCategories();
   const { products, loading } = useProducts();
   const [budget, setBudget] = useState("");
   const [sort, setSort] = useState("new");
