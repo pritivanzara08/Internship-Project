@@ -1,109 +1,198 @@
-import { useState, useEffect } from "react";
+import ProductCard from "@/components/shop/ProductCard";
+import categories from "@/data/catalog";
+import { useProducts } from "@/hooks/useProducts";
+import { addToCart } from "@/lib/cart";
+import Head from "next/head";
 import Link from "next/link";
 import { useRouter } from "next/router";
-import { addToCart } from "@/lib/cart";
-import ProductCard from "@/components/shop/ProductCard";
-import { Product } from "@/types/admin";
-import { useProducts } from "@/hooks/useProducts";
-import categories from "@/data/catalog";
-// import "@/styles/theme.css";
+import { useEffect, useMemo, useState } from "react";
 
-const ITEMS_PER_PAGE = 6;
+const ITEMS_PER_PAGE = 8;
+
+const budgets = [
+  { id: "", label: "Any price", match: () => true },
+  { id: "low", label: "Under ₹500", match: (price: number) => price < 500 },
+  { id: "mid", label: "₹500 - ₹1000", match: (price: number) => price >= 500 && price <= 1000 },
+  { id: "high", label: "Above ₹1000", match: (price: number) => price > 1000 },
+];
+
+function formatCategoryLabel(id: string): string {
+  return id
+    .replace(/[_-]+/g, " ")
+    .replace(/\b\w/g, (char) => char.toUpperCase());
+}
 
 export default function CategoryPage() {
   const router = useRouter();
-  const { id } = router.query; // category id from URL
-  const { products } = useProducts();
+  const id = typeof router.query.id === "string" ? router.query.id : "";
+  const { products, loading } = useProducts();
 
-  const [categoryProducts, setCategoryProducts] = useState<Product[]>([]);
+  const [budget, setBudget] = useState("");
+  const [sort, setSort] = useState("new");
   const [currentPage, setCurrentPage] = useState(1);
-  const [categoryInfo, setCategoryInfo] = useState<{
-    label: string;
-    coverImage: string;
-  } | null>(null);
 
   useEffect(() => {
-    if (!id) return;
+    setCurrentPage(1);
+  }, [id, budget, sort]);
 
-    // Filter products by category
-    const filtered = products.filter((p) => p.categoryId === id);
+  const categoryMeta = useMemo(
+    () => categories.find((cat) => cat.id === id) ?? null,
+    [id],
+  );
 
-    setCategoryProducts(filtered);
-    setCurrentPage(1); // reset page when category changes
+  const label = categoryMeta?.label ?? (id ? formatCategoryLabel(id) : "Category");
 
-    // Get category label & cover image
-    const categoryMeta = categories.find((cat) => cat.id === id);
-    if (categoryMeta) {
-      setCategoryInfo({
-        label: categoryMeta.label,
-        coverImage: categoryMeta.coverImage,
-      });
-    } else {
-      setCategoryInfo(null);
-    }
-  }, [id, products]);
+  const filteredProducts = useMemo(() => {
+    if (!id) return [];
+    const inBudget = budgets.find((b) => b.id === budget)?.match ?? (() => true);
+    const list = products.filter((p) => p.categoryId === id && inBudget(p.price ?? 0));
+    if (sort === "low") list.sort((a, b) => (a.price ?? 0) - (b.price ?? 0));
+    if (sort === "high") list.sort((a, b) => (b.price ?? 0) - (a.price ?? 0));
+    return list;
+  }, [id, products, budget, sort]);
 
-  // Pagination logic
-  const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
-  const endIndex = startIndex + ITEMS_PER_PAGE;
-  const currentProducts = categoryProducts.slice(startIndex, endIndex);
-  const totalPages = Math.ceil(categoryProducts.length / ITEMS_PER_PAGE);
+  const totalPages = Math.max(1, Math.ceil(filteredProducts.length / ITEMS_PER_PAGE));
+  const currentProducts = filteredProducts.slice(
+    (currentPage - 1) * ITEMS_PER_PAGE,
+    currentPage * ITEMS_PER_PAGE,
+  );
 
   return (
-    <div className="category-page">
-      {/* Category Header */}
-      {categoryInfo && (
-        <div className="category-header">
-          <img
-            src={categoryInfo.coverImage}
-            alt={categoryInfo.label}
-            className="category-cover-image"
-          />
-          <h1 className="category-title">{categoryInfo.label}</h1>
-        </div>
-      )}
+    <>
+      <Head>
+        <title>{label} | Gift Article</title>
+        <meta
+          name="description"
+          content={`Explore handcrafted ${label} gifts from Gift Article with pan-India delivery.`}
+        />
+      </Head>
 
-      <p className="chips">
-        <Link href="/products" className="chip">← All products</Link>
-      </p>
+      <div className="sf-container">
+        <nav className="sf-breadcrumb" aria-label="Breadcrumb">
+          <Link href="/">Home</Link>
+          <span>/</span>
+          <Link href="/products">Categories</Link>
+          <span>/</span>
+          <span aria-current="page">{label}</span>
+        </nav>
 
-      {/* Products Grid */}
-      <div className="product-grid">
-        {currentProducts.length > 0 ? (
-          currentProducts.map((product) => (
-            <ProductCard
-              key={product.id}
-              product={product}
-              onAddToCart={addToCart}
+        <div className="sf-cat-banner">
+          {categoryMeta?.coverImage && (
+            <img
+              src={categoryMeta.coverImage}
+              alt={label}
+              className="sf-cat-banner-img"
             />
-          ))
+          )}
+          <div>
+            <h1 className="beautiful-title sf-cat-banner-title">{label}</h1>
+            <p className="sf-cat-banner-sub">
+              {loading
+                ? "Loading gifts…"
+                : `${filteredProducts.length} ${filteredProducts.length === 1 ? "gift" : "gifts"} found`}
+            </p>
+          </div>
+        </div>
+
+        <div className="chips">
+          <Link href="/products" className="chip">
+            ← All Categories
+          </Link>
+          {categories.map((cat) => (
+            <Link
+              key={cat.id}
+              href={`/categories/${cat.id}`}
+              className="chip"
+              aria-current={cat.id === id ? "page" : undefined}
+            >
+              {cat.label}
+            </Link>
+          ))}
+        </div>
+
+        <div className="chips">
+          {budgets.map((b) => (
+            <button
+              key={b.id}
+              type="button"
+              className="chip"
+              aria-pressed={budget === b.id}
+              onClick={() => setBudget(b.id)}
+            >
+              {b.label}
+            </button>
+          ))}
+          <select
+            className="chip"
+            aria-label="Sort products"
+            value={sort}
+            onChange={(e) => setSort(e.target.value)}
+          >
+            <option value="new">Newest</option>
+            <option value="low">Price: low to high</option>
+            <option value="high">Price: high to low</option>
+          </select>
+        </div>
+
+        {loading || !router.isReady ? (
+          <div className="sf-state-card">Loading {label}…</div>
+        ) : currentProducts.length === 0 ? (
+          <div className="sf-state-card">
+            <h2>No gifts found</h2>
+            <p>
+              {budget
+                ? "No products in this category match the selected price range."
+                : "Products will appear here as soon as they are added to this category."}
+            </p>
+            <div className="sf-confirm-actions">
+              {budget && (
+                <button
+                  type="button"
+                  className="sf-btn sf-btn--outline"
+                  onClick={() => setBudget("")}
+                >
+                  Clear price filter
+                </button>
+              )}
+              <Link href="/products" className="sf-btn sf-btn--primary">
+                Browse all categories
+              </Link>
+            </div>
+          </div>
         ) : (
-          <p>No products found in this category.</p>
+          <div className="product-grid">
+            {currentProducts.map((product) => (
+              <ProductCard
+                key={product.id}
+                product={product}
+                onAddToCart={addToCart}
+              />
+            ))}
+          </div>
+        )}
+
+        {totalPages > 1 && (
+          <div className="pagination">
+            <button
+              type="button"
+              onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
+              disabled={currentPage === 1}
+            >
+              Previous
+            </button>
+            <span>
+              Page {currentPage} of {totalPages}
+            </span>
+            <button
+              type="button"
+              onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
+              disabled={currentPage === totalPages}
+            >
+              Next
+            </button>
+          </div>
         )}
       </div>
-
-      {/* Pagination */}
-      {totalPages > 1 && (
-        <div className="pagination">
-          <button
-            onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
-            disabled={currentPage === 1}
-          >
-            Prev
-          </button>
-          <span>
-            Page {currentPage} of {totalPages}
-          </span>
-          <button
-            onClick={() =>
-              setCurrentPage((prev) => Math.min(prev + 1, totalPages))
-            }
-            disabled={currentPage === totalPages}
-          >
-            Next
-          </button>
-        </div>
-      )}
-    </div>
+    </>
   );
 }

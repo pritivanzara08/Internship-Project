@@ -1,79 +1,82 @@
-import ProductCard from "@/components/shop/ProductCard";
-import categories from "@/data/catalog";
+import CategoryCard from "@/components/shop/CategoryCard";
+import categories, { ProductCategory } from "@/data/catalog";
 import { useProducts } from "@/hooks/useProducts";
-import { addToCart } from "@/lib/cart";
-import { useRouter } from "next/router";
-import { useEffect, useState } from "react";
+import Head from "next/head";
+import Link from "next/link";
+import { useMemo } from "react";
 
-const PER_PAGE = 8;
-// Each category once, even if the test data repeats it
-const categoryList = Array.from(new Map(categories.map((c) => [c.id, c])).values());
-const budgets = [
-  { id: "", label: "Any price", match: () => true },
-  { id: "low", label: "Under ₹500", match: (price: number) => price < 500 },
-  { id: "mid", label: "₹500 - ₹1000", match: (price: number) => price >= 500 && price <= 1000 },
-  { id: "high", label: "Above ₹1000", match: (price: number) => price > 1000 },
-];
+function formatCategoryLabel(id: string): string {
+  return id
+    .replace(/[_-]+/g, " ")
+    .replace(/\b\w/g, (char) => char.toUpperCase());
+}
 
 export default function ProductsPage() {
-  const router = useRouter();
   const { products, loading } = useProducts();
-  const [budget, setBudget] = useState("");
-  const [sort, setSort] = useState("new");
-  const [page, setPage] = useState(1);
 
-  useEffect(() => setPage(1), [budget, sort]);
+  const { categoryList, counts } = useMemo(() => {
+    const countMap: Record<string, number> = {};
+    for (const p of products) {
+      const key = p.categoryId?.trim();
+      if (!key) continue;
+      countMap[key] = (countMap[key] ?? 0) + 1;
+    }
 
-  const inBudget = budgets.find((b) => b.id === budget)!.match;
-  const filtered = products.filter((p) => inBudget(p.price ?? 0));
-  if (sort === "low") filtered.sort((a, b) => (a.price ?? 0) - (b.price ?? 0));
-  if (sort === "high") filtered.sort((a, b) => (b.price ?? 0) - (a.price ?? 0));
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
-  const shown = filtered.slice((page - 1) * PER_PAGE, page * PER_PAGE);
+    const byId = new Map<string, ProductCategory>();
+    for (const c of categories) {
+      byId.set(c.id, c);
+    }
+
+    // Include any extra category present on products so nothing is hidden
+    for (const p of products) {
+      const key = p.categoryId?.trim();
+      if (!key || byId.has(key)) continue;
+      byId.set(key, {
+        id: key,
+        label: formatCategoryLabel(key),
+        coverImage: p.imageUrl || "/images/giftbackground.jpg",
+      });
+    }
+
+    return {
+      categoryList: Array.from(byId.values()),
+      counts: countMap,
+    };
+  }, [products]);
 
   return (
-    <div className="products-page">
-      <h1 className="beautiful-title">All Products</h1>
+    <>
+      <Head>
+        <title>Shop by Category | Gift Article</title>
+        <meta
+          name="description"
+          content="Browse all handcrafted gift categories and pick the perfect customized gift for any occasion."
+        />
+      </Head>
 
-      <div className="chips">
-        {[{ id: "", label: "All" }, ...categoryList].map((c) => (
-          <button key={c.id} className="chip" aria-pressed={c.id === ""} onClick={() => c.id && router.push(`/categories/${c.id}`)}>
-            {c.label}
-          </button>
-        ))}
-      </div>
-      <div className="chips">
-        {budgets.map((b) => (
-          <button key={b.id} className="chip" aria-pressed={budget === b.id} onClick={() => setBudget(b.id)}>
-            {b.label}
-          </button>
-        ))}
-        <select className="chip" aria-label="Sort products" value={sort} onChange={(e) => setSort(e.target.value)}>
-          <option value="new">Newest</option>
-          <option value="low">Price: low to high</option>
-          <option value="high">Price: high to low</option>
-        </select>
-      </div>
+      <div className="sf-container">
+        <nav className="sf-breadcrumb" aria-label="Breadcrumb">
+          <Link href="/">Home</Link>
+          <span>/</span>
+          <span aria-current="page">Products</span>
+        </nav>
 
-      {loading ? (
-        <p className="cart-empty">Loading...</p>
-      ) : shown.length === 0 ? (
-        <p className="cart-empty">No gifts match these filters.</p>
-      ) : (
-        <div className="product-grid">
-          {shown.map((product) => (
-            <ProductCard key={product.id} product={product} onAddToCart={addToCart} />
+        <div className="sf-page-header">
+          <h1 className="beautiful-title">Shop by Category</h1>
+          <p>Choose a category to explore all handcrafted gifts in that collection.</p>
+        </div>
+
+        <div className="category-grid sf-cat-grid">
+          {categoryList.map((cat, index) => (
+            <CategoryCard
+              key={cat.id}
+              category={cat}
+              index={index}
+              productCount={loading ? undefined : (counts[cat.id] ?? 0)}
+            />
           ))}
         </div>
-      )}
-
-      {totalPages > 1 && (
-        <div className="pagination">
-          <button disabled={page === 1} onClick={() => setPage(page - 1)}>Previous</button>
-          <span>Page {page} of {totalPages}</span>
-          <button disabled={page === totalPages} onClick={() => setPage(page + 1)}>Next</button>
-        </div>
-      )}
-    </div>
+      </div>
+    </>
   );
 }
